@@ -10,6 +10,23 @@ import { CategoryType } from "@/lib/types";
 
 const limit = apiDefaults.limit;
 
+export async function getProductBySlug(
+  productSlug?: string,
+): Promise<ProductType | null> {
+  await connectDB();
+
+  const product = JSON.parse(
+    JSON.stringify(
+      await Product.findOne({ slug: productSlug }).populate(
+        ["categoryId"],
+        ["id", "name", "slug"],
+      ),
+    ),
+  );
+
+  return product;
+}
+
 export async function getProducts(
   categoryId?: mongoose.Types.ObjectId,
   page?: number | 1,
