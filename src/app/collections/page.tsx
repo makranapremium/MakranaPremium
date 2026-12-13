@@ -31,6 +31,15 @@ import Image from "next/image";
 type ViewMode = "grid" | "list";
 type SortOption = "name" | "newest" | "oldest";
 
+const WHATSAPP_NUMBER = "7976973338";
+const quoteText = encodeURIComponent(
+  `Hello,
+  I'm interested in exploring your marble products and would like to request a quotation for some customised requirements.
+  Could you please share your available marble options, designs, sizes, finishes, and pricing details?
+  Looking forward to hearing from you.
+  Thank you!`,
+);
+const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${quoteText}`;
 
 export default function CollectionsPage() {
   const [categories, setCategories] = useState<CategoryType[]>([]);
@@ -332,14 +341,26 @@ export default function CollectionsPage() {
               size="lg"
               className="bg-amber-600 hover:bg-amber-700 text-white"
             >
-              Get Custom Quote
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-center"
+              >
+                Get Custom Quote
+              </a>
             </Button>
             <Button
               size="lg"
               variant="outline"
               className="border-white text-white hover:bg-white hover:text-black bg-transparent"
             >
-              Contact Us
+              <a
+                href="tel:+917976973338"
+                className="transition-colors hover:text-stone-900"
+              >
+                Contact Us
+              </a>
             </Button>
           </div>
         </div>

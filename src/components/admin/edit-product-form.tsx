@@ -130,8 +130,8 @@ export default function EditProductForm({
       <Textarea
         placeholder="Product Description"
         value={description}
-        className=""
-        maxLength={200}
+        className="max-h-40"
+        // maxLength={200}
         onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
           setDescription(e.target.value)
         }

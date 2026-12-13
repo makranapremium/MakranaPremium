@@ -132,45 +132,20 @@ export default async function ProductPage({
       <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:px-12 lg:py-16">
         <div className="grid items-start gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
           {/* Product Image */}
-          <div className="relative bg-[#EEEAE2] p-3 sm:p-5">
-            <div className="aspect-[4/5] overflow-hidden bg-[#E9E4DB]">
-              <img
-                src={product.imageUrl}
-                alt={product.name}
-                className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
-              />
+          <div>
+            <div className="relative bg-[#EEEAE2] p-3 sm:p-5">
+              <div className="aspect-[4/5] overflow-hidden bg-[#E9E4DB]">
+                <img
+                  src={product.imageUrl}
+                  alt={product.name}
+                  className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
+                />
+              </div>
+
+              <span className="absolute bottom-8 left-8 bg-[#F8F6F1]/90 px-4 py-2 text-[9px] tracking-[0.2em] text-[#716252]">
+                HANDCRAFTED WITH CARE
+              </span>
             </div>
-
-            <span className="absolute bottom-8 left-8 bg-[#F8F6F1]/90 px-4 py-2 text-[9px] tracking-[0.2em] text-[#716252]">
-              HANDCRAFTED WITH CARE
-            </span>
-          </div>
-
-          {/* Product Information */}
-          <div className="flex flex-col pt-2 lg:sticky lg:top-24 lg:pt-8">
-            {/* Category */}
-            <p className="text-[10px] tracking-[0.28em] text-[#9B8872] capitalize">
-              {product.categoryId.name}
-            </p>
-
-            <div className="my-6 h-px w-12 bg-[#AA9276]" />
-
-            {/* Product Name */}
-            <h1 className="font-serif text-4xl leading-[1.15] tracking-tight sm:text-5xl lg:text-6xl capitalize">
-              {product.name}
-            </h1>
-
-            {/* Description */}
-            <div className="mt-8">
-              <p className="mb-3 text-[10px] tracking-[0.22em] text-[#9B8872]">
-                THE CRAFTSMANSHIP
-              </p>
-
-              <p className="max-w-xl text-sm leading-8 text-[#82776A] sm:text-base">
-                {product.description}
-              </p>
-            </div>
-
             <Separator className="my-9 bg-[#E4DDD2]" />
 
             {/* Inquiry Section */}
@@ -213,6 +188,37 @@ export default async function ProductPage({
                   CALL NOW FOR A QUOTE
                 </a>
               </Button>
+            </div>
+
+            {/* Footer Note */}
+            <p className="mt-7 text-center text-[9px] tracking-[0.22em] text-[#A29483]">
+              TIMELESS ARTISTRY · EXCEPTIONAL CRAFTSMANSHIP
+            </p>
+          </div>
+
+          {/* Product Information */}
+          <div className="flex flex-col pt-2 lg:sticky lg:top-24 lg:pt-8">
+            {/* Category */}
+            <p className="text-[10px] tracking-[0.28em] text-[#9B8872] capitalize">
+              {product.categoryId.name}
+            </p>
+
+            <div className="my-6 h-px w-12 bg-[#AA9276]" />
+
+            {/* Product Name */}
+            <h1 className="font-serif text-4xl leading-[1.15] tracking-tight sm:text-5xl lg:text-6xl capitalize">
+              {product.name}
+            </h1>
+
+            {/* Description */}
+            <div className="mt-8">
+              <p className="mb-3 text-[10px] tracking-[0.22em] text-[#9B8872]">
+                THE CRAFTSMANSHIP
+              </p>
+
+              <p className="max-w-xl text-sm leading-8 text-[#82776A] sm:text-base">
+                {product.description}
+              </p>
             </div>
 
             {/* Footer Note */}
