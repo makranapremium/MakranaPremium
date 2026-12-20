@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { uploadToCloudinary, createBlog, updateBlog } from "@/lib/api";
 import BlogEditor from "../blog/blog-editor";
+import { ITiptapContent } from "@/lib/models";
 
 type BlogCategory = "marble-slab" | "article";
 
@@ -21,15 +22,16 @@ interface BlogFormProps {
     category: BlogCategory;
     featuredImage: string;
     publishedAt?: string;
-    content: Record<string, unknown>;
+    content: ITiptapContent;
   };
 }
 
-const emptyContent = {
+const emptyContent: ITiptapContent = {
   type: "doc",
   content: [
     {
       type: "paragraph",
+      content: [],
     },
   ],
 };
@@ -45,7 +47,7 @@ export default function BlogForm({ mode, blogId, initialData }: BlogFormProps) {
   const [featuredImage, setFeaturedImage] = useState(
     initialData?.featuredImage || "",
   );
-  const [content, setContent] = useState<Record<string, unknown>>(
+  const [content, setContent] = useState<ITiptapContent>(
     initialData?.content || emptyContent,
   );
 

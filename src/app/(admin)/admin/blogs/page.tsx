@@ -31,6 +31,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { ITiptapContent } from "@/lib/models";
 
 type BlogCategory = "marble-slab" | "article";
 
@@ -45,7 +46,7 @@ interface Blog {
     metaTitle: "";
     metaDescription: "";
   };
-  content: Record<string, unknown>;
+  content: ITiptapContent;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -59,7 +60,7 @@ interface BlogFormData {
     metaDescription: string;
   };
   featuredImage: string;
-  content: Record<string, unknown>;
+  content: ITiptapContent;
 }
 
 const createEmptyForm = (): BlogFormData => ({
@@ -605,7 +606,7 @@ export default function BlogsPage() {
 
                   <BlogEditor
                     value={formData.content}
-                    onChange={(content: Record<string, unknown>) =>
+                    onChange={(content: ITiptapContent) =>
                       setFormData((previous) => ({
                         ...previous,
                         content,

@@ -7,7 +7,7 @@ import slugify from "slugify";
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     await connectDB();
@@ -16,38 +16,40 @@ export async function GET(
 
     const category = await Category.findById(id);
 
-    const productCount = await Product.find({
-      categoryId: category.id,
-    }).countDocuments();
+    if (!category) {
+      return NextResponse.json(
+        {
+          message: "Category not found",
+        },
+        { status: 404 },
+      );
+    }
+
+    const productCount = await Product.countDocuments({
+      categoryId: category._id,
+    });
 
     const ctg = JSON.parse(JSON.stringify(category));
 
     return NextResponse.json({
       category: { ...ctg, productCount },
-      message: "products Fetched Successfully",
+      message: "Products fetched successfully",
     });
   } catch (error) {
-    if (error instanceof ApiError || error instanceof MongooseError) {
-      return NextResponse.json(
-        {
-          message: error.message,
-        },
-        { status: 500 }
-      );
-    } else {
-      return NextResponse.json(
-        {
-          message: "Internal Server Error",
-        },
-        { status: 500 }
-      );
-    }
+    console.error("Error fetching category:", error);
+
+    return NextResponse.json(
+      {
+        message: "Internal Server Error",
+      },
+      { status: 500 },
+    );
   }
 }
 
 export async function PUT(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     await connectDB();
@@ -60,7 +62,7 @@ export async function PUT(
         {
           message: "Category doesn't exist",
         },
-        { status: 200 }
+        { status: 200 },
       );
     }
     const categoryName = String(name).trim().toLowerCase();
@@ -72,7 +74,7 @@ export async function PUT(
         slug,
         imageUrl,
       },
-      { new: true }
+      { new: true },
     );
 
     return NextResponse.json({
@@ -85,14 +87,14 @@ export async function PUT(
         {
           message: error.message,
         },
-        { status: 500 }
+        { status: 500 },
       );
     } else {
       return NextResponse.json(
         {
           message: "internal database error",
         },
-        { status: 500 }
+        { status: 500 },
       );
     }
   }
@@ -100,7 +102,7 @@ export async function PUT(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     await connectDB();
@@ -114,7 +116,7 @@ export async function DELETE(
         {
           message: "Category doesn't exist",
         },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -138,14 +140,14 @@ export async function DELETE(
         {
           message: error.message,
         },
-        { status: 500 }
+        { status: 500 },
       );
     } else {
       return NextResponse.json(
         {
           message: "Internal Database Error",
         },
-        { status: 500 }
+        { status: 500 },
       );
     }
   }

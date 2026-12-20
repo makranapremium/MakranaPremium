@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { CategoryType, IBlog } from "./types";
+import { ITiptapContent } from "./models";
 
 type ProductData = {
   name: string;
@@ -66,7 +67,8 @@ export async function addProduct(productData: {
   name: string;
   imageUrl: string;
   categoryId: string;
-  description: string;
+  shortDescription?: string;
+  description: ITiptapContent;
 }) {
   const res = await fetch(`/api/products`, {
     headers: { "Content-Type": "application/json" },
@@ -94,15 +96,28 @@ export async function addCategory(categoryData: {
 }
 
 export async function updateProduct(
-  productId: mongoose.Types.ObjectId,
-  productData: ProductData,
+  id: mongoose.Types.ObjectId,
+  data: {
+    name: string;
+    description: ITiptapContent;
+    shortDescription?: string;
+    categoryId: mongoose.Types.ObjectId;
+    imageUrl: string;
+  },
 ) {
-  const res = await fetch(`/api/products/${productId}`, {
-    headers: { "Content-Type": "application/json" },
+  const res = await fetch(`/api/products/${id}`, {
     method: "PUT",
-    body: JSON.stringify(productData),
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
   });
-  if (!res.ok) throw new Error("Failed to update products");
+
+  if (!res.ok) {
+    const result = await res.json().catch(() => null);
+    throw new Error(result?.message || "Failed to update product");
+  }
+
   return res.json();
 }
 
@@ -135,11 +150,7 @@ export async function deleteCategory(categoryId: mongoose.Types.ObjectId) {
   return res.json();
 }
 
-export async function fetchBlogs(
-  category?: string,
-  page = 1,
-  limit = 12,
-) {
+export async function fetchBlogs(category?: string, page = 1, limit = 12) {
   const params = new URLSearchParams();
 
   if (category) {
@@ -154,9 +165,7 @@ export async function fetchBlogs(
   if (!res.ok) {
     const data = await res.json().catch(() => null);
 
-    throw new Error(
-      data?.message || "Failed to fetch blogs",
-    );
+    throw new Error(data?.message || "Failed to fetch blogs");
   }
 
   return res.json();
@@ -181,7 +190,7 @@ export async function createBlog(blogData: {
   slug: string;
   category: "marble-slab" | "article";
   featuredImage: string;
-  content: Record<string, unknown>;
+  content: ITiptapContent;
   publishedAt?: string;
 }) {
   const res = await fetch("/api/blogs", {
@@ -208,7 +217,7 @@ export async function updateBlog(
     slug: string;
     category: "marble-slab" | "article";
     featuredImage: string;
-    content: Record<string, unknown>;
+    content: ITiptapContent;
     publishedAt?: string;
   },
 ) {

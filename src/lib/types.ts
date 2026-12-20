@@ -13,7 +13,8 @@ export interface ProductType {
   id: string;
   name: string;
   slug: string;
-  description: string;
+  shortDescription?: string;
+  description: TiptapContent;
   categoryId: {
     id: mongoose.Types.ObjectId;
     name: string;
@@ -66,7 +67,6 @@ export interface IBlog {
   createdAt: Date;
   updatedAt: Date;
 }
-
 
 export const BLOG_CATEGORIES = {
   "marble-slabs": {

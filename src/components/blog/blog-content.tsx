@@ -20,17 +20,9 @@ export default function BlogContent({ content }: BlogContentProps) {
     extensions: [
       StarterKit,
 
-      Underline,
-
       Image.configure({
         inline: false,
         allowBase64: false,
-      }),
-
-      Link.configure({
-        openOnClick: true,
-        autolink: true,
-        defaultProtocol: "https",
       }),
     ],
 

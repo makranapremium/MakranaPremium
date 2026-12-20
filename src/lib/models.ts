@@ -1,7 +1,33 @@
+
 import mongoose, { Schema, Document, models, model } from "mongoose";
 import { Model } from "mongoose";
 
-// Interface for Category
+// ==========================================
+// Tiptap Rich Text Interfaces
+// ==========================================
+
+export interface ITiptapMark {
+  type: string;
+  attrs?: Record<string, unknown>;
+}
+
+export interface ITiptapNode {
+  type: string;
+  attrs?: Record<string, unknown>;
+  text?: string;
+  marks?: ITiptapMark[];
+  content?: ITiptapNode[];
+}
+
+export interface ITiptapContent {
+  type: "doc";
+  content: ITiptapNode[];
+}
+
+// ==========================================
+// Category Interface
+// ==========================================
+
 export interface ICategory extends Document {
   name: string;
   imageUrl: string;
@@ -10,88 +36,30 @@ export interface ICategory extends Document {
   updatedAt: Date;
 }
 
-// Interface for Product
+// ==========================================
+// Product Interface
+// ==========================================
+
 export interface IProduct extends Document {
   name: string;
   imageUrl: string;
   slug: string;
-  description: string;
+
+  // Optional short description for product listings
+  shortDescription?: string;
+
+  // Rich text Tiptap JSON description
+  description: ITiptapContent;
+
   categoryId: mongoose.Types.ObjectId;
+
   createdAt: Date;
   updatedAt: Date;
 }
 
-// Interface for Blog
-
-const CategorySchema = new Schema<ICategory>(
-  {
-    name: { type: String, required: true },
-    slug: {
-      type: String,
-      required: true,
-      unique: true,
-    },
-    imageUrl: {
-      type: String,
-      required: true,
-    },
-  },
-  {
-    timestamps: true,
-    toJSON: {
-      virtuals: true,
-      transform: (_, ret) => {
-        const { _id, __v, ...category } = ret;
-        return {
-          ...category,
-          id: _id,
-        };
-      },
-    },
-  },
-);
-
-const ProductSchema = new Schema<IProduct>(
-  {
-    name: { type: String, required: true },
-    imageUrl: { type: String, required: true },
-    slug: {
-      type: String,
-      required: true,
-      unique: true,
-    },
-    description: {
-      type: String,
-      required: true,
-    },
-    categoryId: {
-      type: Schema.Types.ObjectId,
-      ref: "Category",
-      required: true,
-    },
-  },
-  {
-    timestamps: true,
-    toJSON: {
-      virtuals: true,
-      transform: (_, ret) => {
-        const { _id, __v, ...product } = ret;
-        return {
-          ...product,
-          id: _id,
-        };
-      },
-    },
-  },
-);
-
-// Export models
-export const Category =
-  mongoose.models.Category ||
-  mongoose.model<ICategory>("Category", CategorySchema);
-
-export const Product =
-  mongoose.models.Product || mongoose.model<IProduct>("Product", ProductSchema);
+// ==========================================
+// Visitor Interface
+// ==========================================
 
 export interface IVisitor extends Document {
   visitorId: string;
@@ -99,16 +67,11 @@ export interface IVisitor extends Document {
   lastSeen: Date;
 }
 
-const VisitorSchema = new Schema<IVisitor>({
-  visitorId: { type: String, required: true, unique: true },
-  firstVisit: { type: Date, required: true },
-  lastSeen: { type: Date, required: true },
-});
+// ==========================================
+// Tiptap Mongoose Schemas
+// ==========================================
 
-export const Visitor: Model<IVisitor> =
-  mongoose.models.Visitor || mongoose.model<IVisitor>("Visitor", VisitorSchema);
-
-const TiptapMarkSchema = new Schema(
+const TiptapMarkSchema = new Schema<ITiptapMark>(
   {
     type: {
       type: String,
@@ -125,7 +88,7 @@ const TiptapMarkSchema = new Schema(
   },
 );
 
-const TiptapNodeSchema = new Schema(
+const TiptapNodeSchema = new Schema<ITiptapNode>(
   {
     type: {
       type: String,
@@ -157,7 +120,7 @@ const TiptapNodeSchema = new Schema(
   },
 );
 
-const TiptapContentSchema = new Schema(
+const TiptapContentSchema = new Schema<ITiptapContent>(
   {
     type: {
       type: String,
@@ -175,7 +138,140 @@ const TiptapContentSchema = new Schema(
   },
 );
 
+// ==========================================
+// Category Schema
+// ==========================================
 
+const CategorySchema = new Schema<ICategory>(
+  {
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    slug: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
+
+    imageUrl: {
+      type: String,
+      required: true,
+    },
+  },
+  {
+    timestamps: true,
+
+    toJSON: {
+      virtuals: true,
+      transform: (_, ret) => {
+        const { _id, __v, ...category } = ret;
+
+        return {
+          ...category,
+          id: _id.toString(),
+        };
+      },
+    },
+  },
+);
+
+// ==========================================
+// Product Schema
+// ==========================================
+
+const ProductSchema = new Schema<IProduct>(
+  {
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    imageUrl: {
+      type: String,
+      required: true,
+    },
+
+    slug: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+      index: true,
+    },
+
+    shortDescription: {
+      type: String,
+      trim: true,
+      default: "",
+      maxlength: 300,
+    },
+
+    // Rich text description using Tiptap JSON
+    description: {
+      type: TiptapContentSchema,
+      required: true,
+    },
+
+    categoryId: {
+      type: Schema.Types.ObjectId,
+      ref: "Category",
+      required: true,
+    },
+  },
+  {
+    timestamps: true,
+
+    toJSON: {
+      virtuals: true,
+      transform: (_, ret) => {
+        const { _id, __v, ...product } = ret;
+
+        return {
+          ...product,
+          id: _id.toString(),
+        };
+      },
+    },
+  },
+);
+
+// ==========================================
+// Visitor Schema
+// ==========================================
+
+const VisitorSchema = new Schema<IVisitor>(
+  {
+    visitorId: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+
+    firstVisit: {
+      type: Date,
+      required: true,
+    },
+
+    lastSeen: {
+      type: Date,
+      required: true,
+    },
+  },
+  {
+    timestamps: false,
+  },
+);
+
+// ==========================================
+// Blog Schema
+// ==========================================
 
 const BlogSchema = new Schema(
   {
@@ -184,6 +280,7 @@ const BlogSchema = new Schema(
       required: true,
       trim: true,
     },
+
     slug: {
       type: String,
       required: true,
@@ -211,6 +308,7 @@ const BlogSchema = new Schema(
       default: Date.now,
       index: true,
     },
+
     seo: {
       metaTitle: {
         type: String,
@@ -218,6 +316,7 @@ const BlogSchema = new Schema(
         maxlength: 70,
         default: "",
       },
+
       metaDescription: {
         type: String,
         trim: true,
@@ -225,6 +324,7 @@ const BlogSchema = new Schema(
         default: "",
       },
     },
+
     content: {
       type: TiptapContentSchema,
       required: true,
@@ -237,6 +337,7 @@ const BlogSchema = new Schema(
       virtuals: true,
       transform: (_, ret) => {
         const { _id, __v, ...blog } = ret;
+
         return {
           ...blog,
           id: _id.toString(),
@@ -246,16 +347,27 @@ const BlogSchema = new Schema(
   },
 );
 
-/**
- * Useful for:
- *
- * GET /api/blogs?category=marble-slab
- *
- * sorted by newest first.
- */
+// Blog index for category filtering and newest-first sorting
 BlogSchema.index({
   category: 1,
   publishedAt: -1,
 });
 
-export const Blog = models.Blog || model("Blog", BlogSchema);
+// ==========================================
+// Export Models
+// ==========================================
+
+export const Category: Model<ICategory> =
+  (models.Category as Model<ICategory>) ||
+  model<ICategory>("Category", CategorySchema);
+
+export const Product: Model<IProduct> =
+  (models.Product as Model<IProduct>) ||
+  model<IProduct>("Product", ProductSchema);
+
+export const Visitor: Model<IVisitor> =
+  (models.Visitor as Model<IVisitor>) ||
+  model<IVisitor>("Visitor", VisitorSchema);
+
+export const Blog =
+  models.Blog || model("Blog", BlogSchema);

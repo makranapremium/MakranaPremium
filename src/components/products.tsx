@@ -245,14 +245,14 @@ export default function Products({
             ? product.name.toLowerCase()
             : "";
 
-        const productDescription =
-          typeof product.description === "string"
-            ? product.description.toLowerCase()
+        const productShortDescription =
+          typeof product.shortDescription === "string"
+            ? product.shortDescription.toLowerCase()
             : "";
 
         return (
           productName.includes(query) ||
-          productDescription.includes(query)
+          productShortDescription.includes(query)
         );
       })
     : products;

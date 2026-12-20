@@ -47,7 +47,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     await connectDB();
-    const { name, imageUrl, categoryId, description } = await req.json();
+    const { name, imageUrl, categoryId, description, shortDescription } = await req.json();
 
     if (!name || !imageUrl || !categoryId || !description) {
       return NextResponse.json(
@@ -64,6 +64,7 @@ export async function POST(req: NextRequest) {
       slug,
       imageUrl,
       description,
+      shortDescription,
       categoryId,
     });
 

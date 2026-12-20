@@ -28,10 +28,11 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { uploadToCloudinary } from "@/lib/api";
+import { ITiptapContent } from "@/lib/models";
 
 interface BlogEditorProps {
-  value?: Record<string, unknown>;
-  onChange?: (content: Record<string, unknown>) => void;
+  value?: ITiptapContent;
+  onChange?: (content: ITiptapContent) => void;
 }
 
 export default function BlogEditor({ value, onChange }: BlogEditorProps) {
@@ -42,18 +43,9 @@ export default function BlogEditor({ value, onChange }: BlogEditorProps) {
 
     extensions: [
       StarterKit,
-
-      Underline,
-
       Image.configure({
         inline: false,
         allowBase64: false,
-      }),
-
-      Link.configure({
-        openOnClick: false,
-        autolink: true,
-        defaultProtocol: "https",
       }),
     ],
 

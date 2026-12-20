@@ -47,7 +47,7 @@ export async function PUT(
 
     const { id: productId } = await params;
 
-    const { name, imageUrl, categoryId, description } = await req.json();
+    const { name, imageUrl, categoryId, description, shortDescription } = await req.json();
 
     if (!name || !imageUrl || !categoryId || !description) {
       return NextResponse.json(
@@ -63,6 +63,7 @@ export async function PUT(
       slug,
       imageUrl,
       description,
+      shortDescription,
       categoryId,
     });
 

@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { getProductBySlug } from "@/lib/actions";
 import { Metadata } from "next";
+import BlogContent from "@/components/blog/blog-content";
 
 const WHATSAPP_NUMBER = "7976973338";
 const PHONE_NUMBER = "+917976973338";
@@ -216,9 +217,14 @@ export default async function ProductPage({
                 THE CRAFTSMANSHIP
               </p>
 
-              <p className="max-w-xl text-sm leading-8 text-[#82776A] sm:text-base">
-                {product.description}
-              </p>
+              <div className="max-w-xl text-sm leading-8 text-[#82776A] sm:text-base">
+                {/* {product.description} */}
+                {product.description ? (
+                  <BlogContent content={product.description} />
+                ) : (
+                  product.shortDescription
+                )}
+              </div>
             </div>
 
             {/* Footer Note */}
