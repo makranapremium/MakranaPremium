@@ -1,57 +1,25 @@
-import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
-import { Visitor } from "@/lib/models";
-import { v4 as uuidv4 } from "uuid";
+import { PageView } from "@/cms/server/models";
 
-export async function GET(req: Request) {
+const BOT = /bot|crawl|spider|slurp|bing|facebook|preview|headless|lighthouse/i;
+const recent = new Map<string, number[]>();
+
+/** Counts page views per day. No cookies, IP addresses or visitor details are stored. */
+export async function POST(req: Request) {
+  const done = new Response(null, { status: 204 });
+  if (BOT.test(req.headers.get("user-agent") ?? "bot")) return done;
+  const path = (await req.text().catch(() => "")).split(/[?#]/)[0].slice(0, 200);
+  if (!/^\/[\w\-/]*$/.test(path) || /^\/(admin|login|preview|api)/.test(path)) return done;
+
+  const ip = req.headers.get("x-forwarded-for") ?? "local";
+  const now = Date.now();
+  const hits = (recent.get(ip) ?? []).filter((t) => now - t < 60_000);
+  if (hits.length >= 40) return done;
+  if (recent.size > 5000) recent.clear();
+  recent.set(ip, [...hits, now]);
+
   await connectDB();
-  const userAgent = req.headers.get("user-agent") || "";
-
-  const isBot = /bot|crawl|spider|slurp|bing|facebook|preview/i.test(userAgent);
-
-  if (isBot) {
-    return NextResponse.json({ ignored: true });
-  }
-  
-  const cookieHeader = req.headers.get("cookie") || "";
-  const cookies = Object.fromEntries(
-    cookieHeader.split("; ").map((c) => {
-      const [k, v] = c.split("=");
-      return [k, decodeURIComponent(v)];
-    }),
-  );
-
-  let visitorId = cookies["visitor-id"];
-  const now = new Date();
-
-  if (!visitorId) {
-    visitorId = uuidv4();
-    await Visitor.create({
-      visitorId,
-      firstVisit: now,
-      lastSeen: now,
-    });
-  } else {
-    await Visitor.updateOne(
-      { visitorId },
-      { $set: { lastSeen: now } },
-      { upsert: true },
-    );
-  }
-
-  const totalVisitors = await Visitor.countDocuments();
-  const activeVisitors = await Visitor.countDocuments({
-    lastSeen: { $gte: new Date(Date.now() - 5 * 60 * 1000) }, // active within 5 minutes
-  });
-
-  const response = NextResponse.json({ totalVisitors, activeVisitors });
-
-  if (!cookies["visitor-id"]) {
-    response.headers.set(
-      "Set-Cookie",
-      `visitor-id=${visitorId}; Path=/; Max-Age=31536000; HttpOnly`,
-    );
-  }
-
-  return response;
+  const day = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  await PageView.updateOne({ day, path }, { $inc: { views: 1 } }, { upsert: true });
+  return done;
 }

@@ -1,11 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
-import Link from "@tiptap/extension-link";
-import Underline from "@tiptap/extension-underline";
 
 import {
   Bold,
@@ -37,12 +35,13 @@ interface BlogEditorProps {
 
 export default function BlogEditor({ value, onChange }: BlogEditorProps) {
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const imageInput = useRef<HTMLInputElement>(null);
 
   const editor = useEditor({
     immediatelyRender: false,
 
     extensions: [
-      StarterKit,
+      StarterKit.configure({ link: { openOnClick: false } }),
       Image.configure({
         inline: false,
         allowBase64: false,
@@ -149,7 +148,7 @@ export default function BlogEditor({ value, onChange }: BlogEditorProps) {
           onClick={() => editor.chain().focus().toggleBold().run()}
           className={editor.isActive("bold") ? "bg-zinc-200" : ""}
         >
-          <Bold className="h-4 w-4" />
+          <Bold className="h-4 w-4" aria-hidden /><span className="sr-only">Bold</span>
         </Button>
 
         <Button
@@ -159,7 +158,7 @@ export default function BlogEditor({ value, onChange }: BlogEditorProps) {
           onClick={() => editor.chain().focus().toggleItalic().run()}
           className={editor.isActive("italic") ? "bg-zinc-200" : ""}
         >
-          <Italic className="h-4 w-4" />
+          <Italic className="h-4 w-4" aria-hidden /><span className="sr-only">Italic</span>
         </Button>
 
         <Button
@@ -169,7 +168,7 @@ export default function BlogEditor({ value, onChange }: BlogEditorProps) {
           onClick={() => editor.chain().focus().toggleUnderline().run()}
           className={editor.isActive("underline") ? "bg-zinc-200" : ""}
         >
-          <UnderlineIcon className="h-4 w-4" />
+          <UnderlineIcon className="h-4 w-4" aria-hidden /><span className="sr-only">Underline</span>
         </Button>
 
         <Button
@@ -179,7 +178,7 @@ export default function BlogEditor({ value, onChange }: BlogEditorProps) {
           onClick={() => editor.chain().focus().toggleStrike().run()}
           className={editor.isActive("strike") ? "bg-zinc-200" : ""}
         >
-          <Strikethrough className="h-4 w-4" />
+          <Strikethrough className="h-4 w-4" aria-hidden /><span className="sr-only">Strikethrough</span>
         </Button>
 
         <div className="mx-1 h-6 w-px bg-zinc-200" />
@@ -196,7 +195,7 @@ export default function BlogEditor({ value, onChange }: BlogEditorProps) {
             editor.isActive("heading", { level: 2 }) ? "bg-zinc-200" : ""
           }
         >
-          <Heading2 className="h-4 w-4" />
+          <Heading2 className="h-4 w-4" aria-hidden /><span className="sr-only">Large heading</span>
         </Button>
 
         <Button
@@ -210,7 +209,7 @@ export default function BlogEditor({ value, onChange }: BlogEditorProps) {
             editor.isActive("heading", { level: 3 }) ? "bg-zinc-200" : ""
           }
         >
-          <Heading3 className="h-4 w-4" />
+          <Heading3 className="h-4 w-4" aria-hidden /><span className="sr-only">Small heading</span>
         </Button>
 
         <div className="mx-1 h-6 w-px bg-zinc-200" />
@@ -223,7 +222,7 @@ export default function BlogEditor({ value, onChange }: BlogEditorProps) {
           onClick={() => editor.chain().focus().toggleBulletList().run()}
           className={editor.isActive("bulletList") ? "bg-zinc-200" : ""}
         >
-          <List className="h-4 w-4" />
+          <List className="h-4 w-4" aria-hidden /><span className="sr-only">Bullet list</span>
         </Button>
 
         <Button
@@ -233,7 +232,7 @@ export default function BlogEditor({ value, onChange }: BlogEditorProps) {
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
           className={editor.isActive("orderedList") ? "bg-zinc-200" : ""}
         >
-          <ListOrdered className="h-4 w-4" />
+          <ListOrdered className="h-4 w-4" aria-hidden /><span className="sr-only">Numbered list</span>
         </Button>
 
         <div className="mx-1 h-6 w-px bg-zinc-200" />
@@ -246,7 +245,7 @@ export default function BlogEditor({ value, onChange }: BlogEditorProps) {
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
           className={editor.isActive("blockquote") ? "bg-zinc-200" : ""}
         >
-          <Quote className="h-4 w-4" />
+          <Quote className="h-4 w-4" aria-hidden /><span className="sr-only">Quote</span>
         </Button>
 
         {/* Code block */}
@@ -257,7 +256,7 @@ export default function BlogEditor({ value, onChange }: BlogEditorProps) {
           onClick={() => editor.chain().focus().toggleCodeBlock().run()}
           className={editor.isActive("codeBlock") ? "bg-zinc-200" : ""}
         >
-          <Code className="h-4 w-4" />
+          <Code className="h-4 w-4" aria-hidden /><span className="sr-only">Code</span>
         </Button>
 
         {/* Horizontal rule */}
@@ -267,7 +266,7 @@ export default function BlogEditor({ value, onChange }: BlogEditorProps) {
           size="sm"
           onClick={() => editor.chain().focus().setHorizontalRule().run()}
         >
-          <Minus className="h-4 w-4" />
+          <Minus className="h-4 w-4" aria-hidden /><span className="sr-only">Line</span>
         </Button>
 
         <div className="mx-1 h-6 w-px bg-zinc-200" />
@@ -280,12 +279,13 @@ export default function BlogEditor({ value, onChange }: BlogEditorProps) {
           onClick={addLink}
           className={editor.isActive("link") ? "bg-zinc-200" : ""}
         >
-          <LinkIcon className="h-4 w-4" />
+          <LinkIcon className="h-4 w-4" aria-hidden /><span className="sr-only">Link</span>
         </Button>
 
         {/* Image */}
         <input
-          id="blog-image-upload"
+          ref={imageInput}
+          aria-label="Upload image"
           type="file"
           accept="image/*"
           className="hidden"
@@ -298,12 +298,12 @@ export default function BlogEditor({ value, onChange }: BlogEditorProps) {
           variant="ghost"
           size="sm"
           disabled={isUploadingImage}
-          onClick={() => document.getElementById("blog-image-upload")?.click()}
+          onClick={() => imageInput.current?.click()}
         >
           {isUploadingImage ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            <ImageIcon className="h-4 w-4" />
+            <><ImageIcon className="h-4 w-4" aria-hidden /><span className="sr-only">Image</span></>
           )}
         </Button>
 
@@ -317,7 +317,7 @@ export default function BlogEditor({ value, onChange }: BlogEditorProps) {
           onClick={() => editor.chain().focus().undo().run()}
           disabled={!editor.can().undo()}
         >
-          <Undo2 className="h-4 w-4" />
+          <Undo2 className="h-4 w-4" aria-hidden /><span className="sr-only">Undo</span>
         </Button>
 
         <Button
@@ -327,7 +327,7 @@ export default function BlogEditor({ value, onChange }: BlogEditorProps) {
           onClick={() => editor.chain().focus().redo().run()}
           disabled={!editor.can().redo()}
         >
-          <Redo2 className="h-4 w-4" />
+          <Redo2 className="h-4 w-4" aria-hidden /><span className="sr-only">Redo</span>
         </Button>
       </div>
 
@@ -339,7 +339,7 @@ export default function BlogEditor({ value, onChange }: BlogEditorProps) {
         <span>
           {isUploadingImage
             ? "Uploading image..."
-            : "Write your blog content here"}
+            : "Write your content here"}
         </span>
         <span>{editor.getText().length} characters</span>
       </div>

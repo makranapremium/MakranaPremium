@@ -4,7 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays } from "lucide-react";
 
-import BlogContent from "@/components/blog/blog-content";
+import RichText from "@/components/rich-text";
+import { PageHead } from "@/components/cms-page";
+import { buildMetadata } from "@/cms/server/seo";
+import type { Data } from "@/cms/fields";
 import { getBlogBySlug } from "@/lib/actions";
 
 interface PageProps {
@@ -13,79 +16,13 @@ interface PageProps {
   }>;
 }
 
-export async function generateMetadata({
-  params,
-}: PageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const blog = await getBlogBySlug(slug);
+export const revalidate = 300;
+export const generateStaticParams = () => [];
 
-  if (!blog) {
-    return {
-      title: "Blog Post Not Found | Makrana Premium",
-      description: "The requested Makrana marble article could not be found.",
-      robots: {
-        index: false,
-        follow: false,
-      },
-    };
-  }
-
-  const description = `${blog.title}. Discover expert insights, detailed guides, design inspiration, and useful information about Makrana marble, marble slabs, and handcrafted marble products.`;
-
-  const canonicalUrl = `https://www.makranapremium.com/blogs/post/${slug}`;
-
-  return {
-    // title: `${blog.title} | Makrana Premium`,
-    title: `${blog.seo?.metaTitle} | Makrana Premium`,
-    description: blog.seo?.metaDescription || description,
-    keywords: [
-      blog.title,
-      "Makrana marble",
-      "Makrana marble articles",
-      "marble guides",
-      "marble slab information",
-      "marble design ideas",
-      "marble craftsmanship",
-      "Rajasthan marble",
-      "premium marble products",
-    ],
-    alternates: {
-      canonical: `https://www.makranapremium.com/blogs/post/${slug}`,
-    },
-    openGraph: {
-      title: `${blog.title} | Makrana Premium`,
-      description,
-      url: canonicalUrl,
-      siteName: "Makrana Premium",
-      type: "article",
-      publishedTime: new Date(blog.publishedAt).toISOString(),
-      modifiedTime: new Date(blog.updatedAt).toISOString(),
-      images: blog.featuredImage
-        ? [
-            {
-              url: blog.featuredImage,
-              alt: `${blog.title} - Makrana Premium`,
-            },
-          ]
-        : undefined,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${blog.title} | Makrana Premium`,
-      description,
-      images: blog.featuredImage ? [blog.featuredImage] : undefined,
-    },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-      },
-    },
-  };
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const blog = await getBlogBySlug((await params).slug);
+  if (!blog) return { title: { absolute: "Blog Post Not Found | Makrana Premium" }, robots: "noindex, nofollow" };
+  return buildMetadata("blogs", blog as unknown as Data);
 }
 
 function formatDate(date: string) {
@@ -118,7 +55,8 @@ export default async function BlogPostPage({ params }: PageProps) {
     blog.category === "marble-slab" ? "Marble Slabs" : "Marble Articles";
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-gray-50 via-white to-gray-50">
+    <div className="min-h-screen bg-gradient-to-b from-gray-50 via-white to-gray-50">
+      <PageHead kind="blogs" entity={blog as unknown as Data} />
       {/* ====================================================== */}
       {/* HERO */}
       {/* ====================================================== */}
@@ -199,7 +137,7 @@ export default async function BlogPostPage({ params }: PageProps) {
       {/* ====================================================== */}
 
       <article className="mx-auto max-w-3xl px-6 py-14 lg:px-8 lg:py-20">
-        <BlogContent content={blog.content} />
+        <RichText content={blog.content} />
 
         {/* Back */}
         <div className="mt-14 border-t border-gray-200 pt-8">
@@ -212,6 +150,6 @@ export default async function BlogPostPage({ params }: PageProps) {
           </Link>
         </div>
       </article>
-    </main>
+    </div>
   );
 }

@@ -5,6 +5,10 @@ import Header from "@/components/header";
 import Footer from "@/components/footer";
 import { Toaster } from "@/components/ui/sonner";
 import WhatsAppContact from "@/components/utils/whatsapp";
+import Script from "next/script";
+import SiteChrome, { CountView } from "@/components/site-chrome";
+import { getCollections, getSettings } from "@/cms/server/store";
+import { waHref } from "@/cms/settings";
 
 const poppins = Poppins({
   weight: ["300", "400", "500", "600"],
@@ -21,98 +25,49 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  verification: {
-    google: "qPm6LNMecy8-8L1PfFsQKVZnIEnEsAAEDXDJZqiKiE4",
-  },
-  metadataBase: new URL("https://makranapremium.com"),
-  title: {
-    default: "Makrana Premium",
-    template: "Makrana Premium - %s",
-  },
-  description:
-    "Makrana Premium offers an exquisite collection of marble handicrafts and Makrana marble, renowned for their quality and craftsmanship.",
-  keywords: [
-    "makrana premium",
-    "makrana primium",
-    "makranaprimium",
-    "makrana-premium",
-    "white marble",
-    "Makrana marble",
-    "marble handicrafts",
-    "premium marble",
-    "marble sculptures",
-    "marble decor",
-    "marble art",
-    "Makrana marble products",
-    "marble art pieces",
-    "custom marble designs",
-    "luxury marble items",
-    "handcrafted marble artifacts",
-    "marble home accents",
-    "marble sculptures for home",
-    "exclusive marble creations",
-    "artistic marble works",
-    "marble carvings",
-    "marble vases and bowls",
-    "marble tabletops",
-    "marble figurines",
-    "marble kitchen decor",
-    "marble wall art",
-    "marble gifts",
-    "marble centerpieces",
-    "Indian marble handicrafts",
-    "marble heritage crafts",
-    "marble statues",
-    "decorative marble items",
-    "marble furniture pieces",
-    "marble interior decor",
-    "high-quality marble products",
-    "marble design collection",
-    "marble artistry",
-    "marble traditional crafts",
-    "marble souvenirs",
-    "unique marble items",
-  ],
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-    },
-  },
-  alternates: {
-    canonical: "https://makranapremium.com/"
-  },
-  openGraph: {
-    title: "Makrana Premium - Marble Handicrafts and Makrana Marble",
-    description:
-      "Discover the finest selection of marble handicrafts and Makrana marble at Makrana Premium. Perfect for home decor and artistic installations.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Makrana Premium - Marble Handicrafts and Makrana Marble",
-    description:
-      "Discover the finest selection of marble handicrafts and Makrana marble at Makrana Premium. Perfect for home decor and artistic installations.",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { general, seo } = await getSettings();
+  return {
+    metadataBase: new URL(general.siteUrl),
+    title: seo.defaultTitle,
+    description: seo.defaultDescription,
+    ...(seo.googleVerification ? { verification: { google: seo.googleVerification } } : {}),
+    ...(general.favicon ? { icons: { icon: general.favicon } } : {}),
+    ...(seo.indexSite === false ? { robots: "noindex, nofollow" } : {}),
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const [{ general, header, footer, business, integrations }, collections] = await Promise.all([getSettings(), getCollections()]);
+  const menu = collections.filter((c) => c.inMenu !== false).map(({ name, slug }) => ({ name, slug }));
+  const { gaId, gtmId } = integrations;
+
   return (
-    <html lang="en">
+    <html lang={general.language || "en"}>
       <body
         className={`${poppins.className} ${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <Header />
-        <main className="flex-1 flex flex-col">{children}</main>
-
-        <WhatsAppContact />
-        <Footer />
+        <SiteChrome>
+          <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
+          <Header header={header} logo={header.logo || general.logo} phone={business.phone} gst={header.showGst ? business.gst : ""} collections={menu} />
+          <CountView />
+          {gtmId && <Script id="gtm" strategy="afterInteractive">{`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtmId}');`}</Script>}
+          {gaId && (
+            <>
+              <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />
+              <Script id="ga" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`}</Script>
+            </>
+          )}
+        </SiteChrome>
+        <main id="main" className="flex-1 flex flex-col">{children}</main>
+        <SiteChrome>
+          {header.whatsappEnabled && business.whatsapp && <WhatsAppContact name={business.name} logo={general.logo} href={waHref(business.whatsapp, header.whatsappText)} />}
+          <Footer footer={footer} business={business} collections={menu} />
+        </SiteChrome>
         <Toaster />
       </body>
     </html>

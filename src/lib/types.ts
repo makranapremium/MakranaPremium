@@ -5,6 +5,9 @@ export interface CategoryType {
   name: string;
   slug: string;
   imageUrl: string;
+  imageAlt?: string;
+  bannerUrl?: string;
+  description?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -21,6 +24,17 @@ export interface ProductType {
     slug: string;
   };
   imageUrl: string;
+  imageAlt?: string;
+  gallery?: { url: string; alt: string }[];
+  videoUrl?: string;
+  sku?: string;
+  marbleType?: string;
+  colour?: string;
+  finish?: string;
+  origin?: string;
+  sizes?: string[];
+  specifications?: { label: string; value: string }[];
+  related?: string[];
   createdAt: string;
   updatedAt: string;
 }

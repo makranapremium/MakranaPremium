@@ -32,6 +32,14 @@ export interface ICategory extends Document {
   name: string;
   imageUrl: string;
   slug: string;
+  description?: string;
+  imageAlt?: string;
+  bannerUrl?: string;
+  status?: "published" | "draft";
+  order?: number;
+  featured?: boolean;
+  inMenu?: boolean;
+  seo?: Record<string, unknown>;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -52,6 +60,23 @@ export interface IProduct extends Document {
   description: ITiptapContent;
 
   categoryId: mongoose.Types.ObjectId;
+
+  sku?: string;
+  productType?: string;
+  imageAlt?: string;
+  gallery?: { url: string; alt: string }[];
+  videoUrl?: string;
+  marbleType?: string;
+  colour?: string;
+  finish?: string;
+  origin?: string;
+  sizes?: string[];
+  specifications?: { label: string; value: string }[];
+  related?: mongoose.Types.ObjectId[];
+  status?: "published" | "draft";
+  order?: number;
+  featured?: boolean;
+  seo?: Record<string, unknown>;
 
   createdAt: Date;
   updatedAt: Date;
@@ -160,8 +185,18 @@ const CategorySchema = new Schema<ICategory>(
 
     imageUrl: {
       type: String,
-      required: true,
+      default: "",
     },
+
+    // CMS fields. All optional, so existing records stay valid.
+    description: { type: String, default: "" },
+    imageAlt: { type: String, default: "" },
+    bannerUrl: { type: String, default: "" },
+    status: { type: String, enum: ["published", "draft"], default: "published", index: true },
+    order: { type: Number, default: 0 },
+    featured: { type: Boolean, default: false },
+    inMenu: { type: Boolean, default: true },
+    seo: { type: Schema.Types.Mixed, default: {} },
   },
   {
     timestamps: true,
@@ -194,7 +229,7 @@ const ProductSchema = new Schema<IProduct>(
 
     imageUrl: {
       type: String,
-      required: true,
+      default: "",
     },
 
     slug: {
@@ -216,14 +251,33 @@ const ProductSchema = new Schema<IProduct>(
     // Rich text description using Tiptap JSON
     description: {
       type: TiptapContentSchema,
-      required: true,
+      default: () => ({ type: "doc", content: [] }),
     },
 
     categoryId: {
       type: Schema.Types.ObjectId,
       ref: "Category",
-      required: true,
+      default: null,
+      index: true,
     },
+
+    // CMS fields. All optional, so existing records stay valid.
+    sku: { type: String, default: "" },
+    productType: { type: String, default: "" },
+    imageAlt: { type: String, default: "" },
+    gallery: { type: [{ _id: false, url: String, alt: String }], default: [] },
+    videoUrl: { type: String, default: "" },
+    marbleType: { type: String, default: "" },
+    colour: { type: String, default: "" },
+    finish: { type: String, default: "" },
+    origin: { type: String, default: "" },
+    sizes: { type: [String], default: [] },
+    specifications: { type: [{ _id: false, label: String, value: String }], default: [] },
+    related: { type: [{ type: Schema.Types.ObjectId, ref: "Product" }], default: [] },
+    status: { type: String, enum: ["published", "draft"], default: "published", index: true },
+    order: { type: Number, default: 0 },
+    featured: { type: Boolean, default: false, index: true },
+    seo: { type: Schema.Types.Mixed, default: {} },
   },
   {
     timestamps: true,
@@ -309,21 +363,10 @@ const BlogSchema = new Schema(
       index: true,
     },
 
-    seo: {
-      metaTitle: {
-        type: String,
-        trim: true,
-        maxlength: 70,
-        default: "",
-      },
+    // Same shape as src/cms/seo.ts; lengths are checked there
+    seo: { type: Schema.Types.Mixed, default: {} },
 
-      metaDescription: {
-        type: String,
-        trim: true,
-        maxlength: 160,
-        default: "",
-      },
-    },
+    status: { type: String, enum: ["published", "draft"], default: "published" },
 
     content: {
       type: TiptapContentSchema,

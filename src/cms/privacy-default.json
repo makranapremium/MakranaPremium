@@ -1,0 +1,872 @@
+{
+ "intro": {
+  "type": "doc",
+  "content": [
+   {
+    "type": "paragraph",
+    "content": [
+     {
+      "type": "text",
+      "text": "Makrana Premium (\"we,\" \"us,\" \"our\") operates the website "
+     },
+     {
+      "type": "text",
+      "text": "www.makranapremium.com",
+      "marks": [
+       {
+        "type": "link",
+        "attrs": {
+         "href": "https://www.makranapremium.com"
+        }
+       }
+      ]
+     },
+     {
+      "type": "text",
+      "text": ", where we showcase and sell marble articles and handicrafts."
+     }
+    ]
+   },
+   {
+    "type": "paragraph",
+    "content": [
+     {
+      "type": "text",
+      "text": "This Privacy Policy explains what information we may receive when you visit our website or contact us, how we use that information, and the choices available to you."
+     }
+    ]
+   },
+   {
+    "type": "paragraph",
+    "content": [
+     {
+      "type": "text",
+      "text": "By using our website or contacting us, you acknowledge the practices described in this Privacy Policy."
+     }
+    ]
+   }
+  ]
+ },
+ "sections": [
+  {
+   "title": "Information We Collect",
+   "body": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 3
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Information You Provide Directly"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "When you contact us through WhatsApp, phone, or email to enquire about a product, request a quotation, or place an order, you may voluntarily provide information such as:"
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Your name"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Phone number"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Email address"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Product or marble article you are interested in"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Required size, design, or customization details"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Budget or quotation requirements"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Delivery location"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Any other information you choose to share with us"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "We do not collect this information through a customer registration or enquiry form on our website. The information is provided directly by you when you contact us through WhatsApp, phone, or email."
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 3
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Information Collected Automatically"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Our website may receive basic technical information such as your IP address, browser type, operating system, device type, and similar technical information. This information may be automatically processed by our website hosting or infrastructure providers for purposes such as website security, reliability, and performance."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "title": "WhatsApp Communications",
+   "body": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "When you choose to contact us through WhatsApp, your conversation takes place on WhatsApp's platform and is also subject to WhatsApp's own Privacy Policy and terms. We only have access to the information and messages that you choose to send to us through WhatsApp. We do not control how WhatsApp processes information on its platform."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "title": "Cookies and Tracking",
+   "body": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Our website currently does not use Google Analytics, Meta Pixel, Google Ads conversion tracking, or other marketing or advertising tracking tools."
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "We do not use tracking tools on our website to create advertising profiles or track your activity across other websites."
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Our hosting or website infrastructure may use basic technical mechanisms that are necessary for website security, functionality, and performance."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "title": "Payment Information",
+   "body": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "We currently do not collect or store payment card, debit card, credit card, or banking information through our website. Orders and payments are finalized directly with us through communication methods such as WhatsApp, phone, or in person, as applicable."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "title": "How We Use Your Information",
+   "body": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "We may use the information you provide to:"
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Respond to your enquiries"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Provide product information and quotations"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Discuss customization requirements"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Process and coordinate your orders"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Contact you regarding your enquiry or order"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Arrange delivery or other order-related communication"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Maintain necessary business records"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Improve our products, catalogue, and website"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "We do not use your personal information for purposes unrelated to the above without a lawful basis or appropriate notice where required."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "title": "Sharing of Information",
+   "body": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "We do not sell or rent your personal information to third parties."
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "We may share information where reasonably necessary with:"
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Website hosting and technical service providers that help us operate and secure our website"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "WhatsApp, when you choose to communicate with us through WhatsApp"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Delivery, logistics, or other service providers where necessary to fulfill your order"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Government authorities or law-enforcement agencies where disclosure is required by applicable law"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "We expect service providers handling information on our behalf to use it only for the purposes for which it is provided or as otherwise permitted by applicable law."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "title": "Data Retention",
+   "body": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "We retain information you provide for as long as reasonably necessary to:"
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Respond to your enquiry"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Fulfill and support your order"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Maintain business and transaction records"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Resolve disputes or comply with legal obligations"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Where appropriate and legally permissible, you may request deletion of your personal information."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "title": "Your Choices and Rights",
+   "body": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Depending on applicable law, you may contact us to:"
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Ask what personal information we hold about you"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Request correction of inaccurate information"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Request deletion of information where applicable"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Ask us to stop sending promotional communications"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "You can contact us using the details provided in Section 10."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "title": "Data Security",
+   "body": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "We take reasonable measures to protect the information provided to us from unauthorized access, misuse, loss, or disclosure. However, no method of transmission over the internet or electronic storage is completely secure. Therefore, we cannot guarantee absolute security of information."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "title": "Contact Us",
+   "body": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "level": 3
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "Makrana Premium"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Opposite to Modi Masjid, Bypass Road"
+       },
+       {
+        "type": "hardBreak"
+       },
+       {
+        "type": "text",
+        "text": "Makrana – 341505, Rajasthan, India"
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Phone / WhatsApp:"
+       },
+       {
+        "type": "text",
+        "text": " "
+       },
+       {
+        "type": "text",
+        "text": "+91 79769 73338",
+        "marks": [
+         {
+          "type": "link",
+          "attrs": {
+           "href": "tel:+917976973338"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Email:"
+       },
+       {
+        "type": "text",
+        "text": " "
+       },
+       {
+        "type": "text",
+        "text": "abdulriyaz1009@gmail.com",
+        "marks": [
+         {
+          "type": "link",
+          "attrs": {
+           "href": "mailto:abdulriyaz1009@gmail.com"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Website:"
+       },
+       {
+        "type": "text",
+        "text": " "
+       },
+       {
+        "type": "text",
+        "text": "www.makranapremium.com",
+        "marks": [
+         {
+          "type": "link",
+          "attrs": {
+           "href": "https://www.makranapremium.com"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "title": "Children's Privacy",
+   "body": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Our website and products are intended for adults and are not directed at children under 18. We do not knowingly collect personal information from children."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "title": "Changes to This Privacy Policy",
+   "body": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "We may update this Privacy Policy from time to time if our website, business practices, or applicable legal requirements change. Any updated version will be published on this page with a revised \"Last updated\" date."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

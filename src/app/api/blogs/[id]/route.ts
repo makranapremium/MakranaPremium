@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
+import { guard, HttpError } from "@/cms/server/auth";
+import { logActivity, refreshSite } from "@/cms/server/store";
 import { Blog } from "@/lib/models";
 import slugify from "slugify";
+import { moveUrl } from "@/cms/server/api";
 
 type RouteContext = {
   params: Promise<{
@@ -49,6 +52,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
       { status: 200 },
     );
   } catch (error) {
+    if (error instanceof HttpError) return NextResponse.json({ message: error.message }, { status: error.status });
     console.error("[GET /api/blogs/:id]", error);
 
     return NextResponse.json(
@@ -68,6 +72,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
 export async function PUT(request: NextRequest, { params }: RouteContext) {
   try {
     await connectDB();
+    const user = await guard(request, "blogs");
 
     const { id } = await params;
 
@@ -112,7 +117,7 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
       );
     }
 
-    const finalSlug = slugify(slug);
+    const finalSlug = slugify(String(slug || title), { lower: true, strict: true });
     // Check slug belongs to another blog
     const existingBlog = await Blog.findOne({
       slug: finalSlug,
@@ -128,6 +133,7 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
       );
     }
 
+    const current = await Blog.findById(id).select("seo slug").lean<{ seo?: object; slug: string }>();
     const blog = await Blog.findByIdAndUpdate(
       id,
       {
@@ -135,12 +141,13 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
         slug: finalSlug,
         category,
         featuredImage,
-        seo,
+        // This form edits two SEO fields; keep the rest set in the SEO Manager
+        seo: { ...current?.seo, metaTitle: String(seo.metaTitle ?? ""), metaDescription: String(seo.metaDescription ?? "") },
         ...(publishedAt ? { publishedAt: new Date(publishedAt) } : {}),
         content,
       },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     ).lean();
@@ -154,6 +161,9 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
       );
     }
 
+    if (current) await moveUrl("/blogs/post/" + current.slug, "/blogs/post/" + finalSlug);
+    await logActivity(user, "updated", "blog post", title);
+    refreshSite();
     return NextResponse.json(
       {
         message: "Blog updated successfully.",
@@ -162,6 +172,7 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
       { status: 200 },
     );
   } catch (error) {
+    if (error instanceof HttpError) return NextResponse.json({ message: error.message }, { status: error.status });
     console.error("[PUT /api/blogs/:id]", error);
 
     return NextResponse.json(
@@ -181,6 +192,7 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
 export async function DELETE(_request: NextRequest, { params }: RouteContext) {
   try {
     await connectDB();
+    const user = await guard(_request, "blogs");
 
     const { id } = await params;
 
@@ -204,6 +216,8 @@ export async function DELETE(_request: NextRequest, { params }: RouteContext) {
       );
     }
 
+    await logActivity(user, "deleted", "blog post", blog.title);
+    refreshSite();
     return NextResponse.json(
       {
         message: "Blog deleted successfully.",
@@ -211,6 +225,7 @@ export async function DELETE(_request: NextRequest, { params }: RouteContext) {
       { status: 200 },
     );
   } catch (error) {
+    if (error instanceof HttpError) return NextResponse.json({ message: error.message }, { status: error.status });
     console.error("[DELETE /api/blogs/:id]", error);
 
     return NextResponse.json(

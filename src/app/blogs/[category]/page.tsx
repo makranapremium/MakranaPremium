@@ -1,71 +1,37 @@
-import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { BLOG_CATEGORIES, BlogRouteCategory } from "@/lib/types";
-import { getBlogsByCategory } from "@/lib/actions";
+import { notFound } from "next/navigation";
 import BlogCategory from "@/components/blog-category";
+import { headerOf, PageHead, pageMetadata } from "@/components/cms-page";
+import { getPage } from "@/cms/server/store";
+import { getBlogsByCategory } from "@/lib/actions";
+import { BLOG_CATEGORIES, type BlogRouteCategory } from "@/lib/types";
 
+interface PageProps { params: Promise<{ category: string }> }
 
-interface PageProps {
-  params: Promise<{
-    category: string;
-  }>;
+export const revalidate = 300;
+export const generateStaticParams = () => [];
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  return pageMetadata("/blogs/" + (await params).category);
 }
 
-export async function generateMetadata({
-  params,
-}: PageProps): Promise<Metadata> {
+export default async function BlogCategoryPage({ params }: PageProps) {
   const { category } = await params;
-
-  if (!(category in BLOG_CATEGORIES)) {
-    return {
-      title: "Blog Category Not Found",
-      robots: {
-        index: false,
-        follow: false,
-      },
-    };
-  }
-
-  const categoryInfo =
-    BLOG_CATEGORIES[category as BlogRouteCategory];
-
-  return {
-    title: `${categoryInfo.title} | Marble Premium`,
-    description: categoryInfo.description,
-  };
-}
-
-export default async function BlogCategoryPage({
-  params,
-}: PageProps) {
-  const { category } = await params;
-
-  if (!(category in BLOG_CATEGORIES)) {
-    notFound();
-  }
-
-  const blogCategory =
-    BLOG_CATEGORIES[category as BlogRouteCategory];
-
-  /*
-   * Initial server-side load.
-   *
-   * This is NOT calling /api/blogs.
-   * It queries MongoDB directly.
-   */
-  const response = await getBlogsByCategory(
-    blogCategory.dbCategory,
-    1,
-    12,
-  );
-
+  const page = Object.hasOwn(BLOG_CATEGORIES, category) ? await getPage("/blogs/" + category) : null;
+  if (!page) notFound();
+  const info = BLOG_CATEGORIES[category as BlogRouteCategory];
+  const heading = headerOf(page);
+  const { blogs, total, hasMore } = await getBlogsByCategory(info.dbCategory);
   return (
-    <BlogCategory
-      category={category as BlogRouteCategory}
-      categoryInfo={blogCategory}
-      initialBlogs={response.blogs}
-      total={response.total}
-      hasMore={response.hasMore}
-    />
+    <>
+      <PageHead kind="pages" entity={page} />
+      <BlogCategory
+        category={category as BlogRouteCategory}
+        categoryInfo={{ dbCategory: info.dbCategory, title: heading.title || info.title, description: heading.text || info.description }}
+        initialBlogs={blogs}
+        total={total}
+        hasMore={hasMore}
+      />
+    </>
   );
 }

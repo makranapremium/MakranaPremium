@@ -1,39 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
-import cloudinary from "cloudinary";
+import { NextResponse } from "next/server";
+import { handler } from "@/cms/server/api";
+import { guard } from "@/cms/server/auth";
+import { saveUpload } from "@/cms/server/media";
 
-// Configure Cloudinary (ensure ENV variables are set)
-cloudinary.v2.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
+/** Used by the blog editor. Files also appear in the Media Library. */
+export const POST = handler(async (req) => {
+  await guard(req, ["media", "blogs"]);
+  const item = await saveUpload(await req.formData());
+  return NextResponse.json({ secure_url: item.url });
 });
-
-export async function POST(req: NextRequest) {
-  try {
-    const formData = await req.formData();
-    const file = formData.get("file") as Blob | null;
-
-    if (!file) {
-      return NextResponse.json({ error: "No file provided" }, { status: 400 });
-    }
-
-    // Convert file to a buffer
-    const buffer = await file.arrayBuffer();
-    const base64String = Buffer.from(buffer).toString("base64");
-    const dataURI = `data:${file.type};base64,${base64String}`;
-
-    // Upload to Cloudinary
-    const uploadResponse = await cloudinary.v2.uploader.upload(dataURI, {
-      upload_preset: "makrana-premium",
-      folder: "makrana-premium",
-    });
-
-    return NextResponse.json(
-      { secure_url: uploadResponse.secure_url },
-      { status: 200 }
-    );
-  } catch (error) {
-    console.error("Upload failed:", error);
-    return NextResponse.json({ error: "Upload failed" }, { status: 500 });
-  }
-}

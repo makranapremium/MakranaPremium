@@ -17,8 +17,15 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { LeadExtras, submitLead, useElapsed } from "./lead-form";
+import { bold } from "./blocks/shared";
+import type { Data } from "@/cms/fields";
+import { telHref } from "@/cms/settings";
 
-export default function ContactPage() {
+const DOTS = ["bg-emerald-400", "bg-amber-400", "bg-blue-400"];
+
+export default function ContactPage({ data, business: b, faqs }: { data: Data; business: Data; faqs: Data[] }) {
+  const elapsed = useElapsed();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
@@ -27,24 +34,24 @@ export default function ContactPage() {
     {
       icon: Phone,
       title: "Call Us",
-      primary: "+91 79769 73338",
+      primary: b.phone,
       secondary: "For product & order enquiries",
-      action: "tel:+917976973338",
+      action: telHref(b.phone),
       color: "bg-blue-500",
     },
     {
       icon: Mail,
       title: "Email Us",
-      primary: "abdulriyaz1009@gmail.com",
+      primary: b.email,
       secondary: "We'll respond within 24 hours",
-      action: "mailto:abdulriyaz1009@gmail.com",
+      action: "mailto:" + b.email,
       color: "bg-emerald-500",
     },
     {
       icon: MapPin,
       title: "Visit Showroom",
-      primary: "Opposite to Modi Masjid",
-      secondary: "Bypass Road, Makrana - 341505",
+      primary: b.street,
+      secondary: `${b.street2}, ${b.city} - ${b.postcode}`,
       action:
         "https://maps.google.com/?q=Makrana+Premium+Marble",
       color: "bg-purple-500",
@@ -55,58 +62,20 @@ export default function ContactPage() {
     event: React.FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
+    const form = event.currentTarget;
 
     setIsSubmitting(true);
     setSuccessMessage("");
     setErrorMessage("");
 
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-
-    const data = {
-      name: formData.get("name"),
-      phone: formData.get("phone"),
-      email: formData.get("email"),
-      message: formData.get("message"),
-    };
-
     try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          result.error || "Failed to send enquiry."
-        );
-      }
-
+      await submitLead(form, { source: "Contact page", elapsed: elapsed() });
       setSuccessMessage(
-        "Thank you! Your enquiry has been sent successfully. Our team will get back to you shortly."
+        "Thank you! We have received your enquiry and will get back to you shortly."
       );
-
-      // Clear form after successful submission
       form.reset();
-
-      // Scroll to the form so the success message is visible
-      window.scrollTo({
-        top: window.scrollY - 100,
-        behavior: "smooth",
-      });
     } catch (error) {
-      console.error("Contact form error:", error);
-
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "Sorry, we couldn't send your enquiry. Please try again."
-      );
+      setErrorMessage((error as Error).message);
     } finally {
       setIsSubmitting(false);
     }
@@ -134,41 +103,31 @@ export default function ContactPage() {
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-amber-400/20 bg-amber-400/10 px-4 py-2 text-sm font-medium text-amber-300 backdrop-blur">
               <MessageSquare className="h-4 w-4" />
 
-              Enquire About Our Marble
+              {data.badge}
             </div>
 
             {/* Heading */}
             <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-7xl">
-              Let&apos;s Talk About
+              {data.title}{" "}
 
               <span className="block bg-gradient-to-r from-amber-300 via-orange-300 to-amber-200 bg-clip-text text-transparent">
-                Marble
+                {data.highlight}
               </span>
             </h1>
 
             {/* Description */}
             <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-zinc-400 sm:text-lg">
-              Looking for premium marble handicrafts, sculptures,
-              slabs, or custom marble pieces? Send us your enquiry
-              and our team will be happy to assist you.
+              {bold(data.text)}
             </p>
 
             {/* Features */}
             <div className="mt-10 flex flex-wrap items-center justify-center gap-x-10 gap-y-5 text-sm text-zinc-400">
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                Premium Marble
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-amber-400" />
-                Handcrafted Products
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-blue-400" />
-                Custom Enquiries
-              </div>
+              {(data.features ?? []).map((f: string, i: number) => (
+                <div key={f} className="flex items-center gap-2">
+                  <span className={`h-2 w-2 rounded-full ${DOTS[i % 3]}`} />
+                  {f}
+                </div>
+              ))}
             </div>
           </div>
         </div>
@@ -198,13 +157,11 @@ export default function ContactPage() {
                     </p>
 
                     <h2 className="text-3xl font-bold tracking-tight text-zinc-900">
-                      Let&apos;s talk about marble
+                      {data.formTitle}
                     </h2>
 
                     <p className="mt-2 text-zinc-500">
-                      Have a question about our marble handicrafts,
-                      sculptures, slabs, or custom work? Send us your
-                      enquiry and our team will get back to you shortly.
+                      {data.formText}
                     </p>
                   </div>
 
@@ -212,7 +169,7 @@ export default function ContactPage() {
 
                   <form
                     onSubmit={handleSubmit}
-                    className="space-y-6"
+                    className="relative space-y-6"
                   >
                     {/* Name + Phone */}
 
@@ -298,6 +255,8 @@ export default function ContactPage() {
                         />
                       </div>
                     </div>
+
+                    <LeadExtras disabled={isSubmitting} prefix="page" />
 
                     {/* Enquiry */}
 
@@ -398,7 +357,7 @@ export default function ContactPage() {
                 CONTACT INFORMATION
             ========================== */}
 
-            <div className="space-y-5">
+            <div className="space-y-5 lg:pt-24">
 
               {/* Header */}
 
@@ -408,12 +367,11 @@ export default function ContactPage() {
                 </p>
 
                 <h2 className="text-3xl font-bold tracking-tight text-zinc-900">
-                  Let&apos;s talk marble
+                  {data.infoTitle}
                 </h2>
 
                 <p className="mt-2 leading-7 text-zinc-500">
-                  Have a question about our marble products? Reach us
-                  by phone, email, or visit our showroom in Makrana.
+                  {data.infoText}
                 </p>
               </div>
 
@@ -507,7 +465,7 @@ export default function ContactPage() {
           MAP
       ========================== */}
 
-      <section className="px-6 pb-20">
+      {data.showMap !== false && b.mapEmbed && <section className="px-6 pb-20">
         <div className="mx-auto max-w-6xl">
 
           {/* Map Header */}
@@ -518,13 +476,11 @@ export default function ContactPage() {
             </p>
 
             <h2 className="mt-2 text-3xl font-bold text-zinc-900">
-              Visit our marble showroom
+              {data.mapTitle}
             </h2>
 
             <p className="mt-3 max-w-2xl leading-7 text-zinc-500">
-              Visit us in Makrana to explore our collection of
-              marble handicrafts, sculptures, slabs, and other
-              handcrafted marble products.
+              {data.mapText}
             </p>
           </div>
 
@@ -534,7 +490,7 @@ export default function ContactPage() {
             <CardContent className="relative p-0">
               <iframe
                 className="h-[420px] w-full"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3553.954976571828!2d74.71969490000001!3d27.0315886!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x396b9de8dc3e736f%3A0x4843a9cd36e720a9!2sRK%20MOBILE%20makrana!5e0!3m2!1sen!2sin!4v1743443116598!5m2!1sen!2sin"
+                src={b.mapEmbed}
                 allowFullScreen
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
@@ -554,11 +510,11 @@ export default function ContactPage() {
                     </p>
 
                     <p className="mt-1 text-sm text-zinc-500">
-                      Opposite to Modi Masjid
+                      {b.street}
                     </p>
 
                     <p className="text-sm text-zinc-500">
-                      Bypass Road, Makrana - 341505
+                      {b.street2}, {b.city} - {b.postcode}
                     </p>
                   </div>
 
@@ -567,13 +523,13 @@ export default function ContactPage() {
             </CardContent>
           </Card>
         </div>
-      </section>
+      </section>}
 
       {/* =========================
           FAQ
       ========================== */}
 
-      <section className="border-t border-zinc-200 bg-zinc-50 px-6 py-20">
+      {faqs.length > 0 && <section className="border-t border-zinc-200 bg-zinc-50 px-6 py-20">
         <div className="mx-auto max-w-4xl">
 
           {/* FAQ Header */}
@@ -584,43 +540,18 @@ export default function ContactPage() {
             </p>
 
             <h2 className="mt-2 text-3xl font-bold text-zinc-900">
-              Frequently Asked Questions
+              {data.faqTitle}
             </h2>
 
             <p className="mt-3 text-zinc-500">
-              Quick answers about our marble products and enquiries.
+              {data.faqText}
             </p>
           </div>
 
           {/* FAQ Items */}
 
           <div className="grid gap-5 sm:grid-cols-2">
-            {[
-              {
-                question:
-                  "What types of marble products do you offer?",
-                answer:
-                  "We offer marble handicrafts, sculptures, statues, slabs, tiles, decorative pieces, and custom-made marble products.",
-              },
-              {
-                question:
-                  "Do you offer custom marble designs?",
-                answer:
-                  "Yes. We can create custom marble handicrafts, sculptures, decorative pieces, and other products based on your design and requirements.",
-              },
-              {
-                question:
-                  "Do you accept bulk and wholesale orders?",
-                answer:
-                  "Yes. We welcome bulk, wholesale, and commercial enquiries. Contact us with your required product and quantity for pricing and availability.",
-              },
-              {
-                question:
-                  "Can you arrange delivery outside Makrana?",
-                answer:
-                  "Share your delivery location and requirements with us, and our team can provide details about available delivery and shipping options.",
-              },
-            ].map((faq) => (
+            {faqs.map((faq) => (
               <Card
                 key={faq.question}
                 className="border-zinc-200 bg-white shadow-sm"
@@ -638,7 +569,7 @@ export default function ContactPage() {
             ))}
           </div>
         </div>
-      </section>
+      </section>}
     </div>
   );
 }

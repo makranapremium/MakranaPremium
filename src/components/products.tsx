@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, Fragment } from "react";
 import Image from "next/image";
-import type { ProductType } from "@/lib/types";
+import type { CategoryType, ProductType } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -32,7 +32,9 @@ export default function Products({
   initialProducts,
   categoryId: ctg,
   productCount,
+  category,
 }: {
+  category: CategoryType;
   categoryId: string;
   initialProducts: ProductType[];
   productCount: number;
@@ -89,10 +91,9 @@ export default function Products({
   /*
    * Category name.
    */
-  const categoryName =
-    products[0]?.categoryId?.name
-      ?.replace(/-/g, " ")
-      .replace(/\b\w/g, (c: string) => c.toUpperCase()) || "Products";
+  const categoryName = category.name
+    .replace(/-/g, " ")
+    .replace(/\b\w/g, (c: string) => c.toUpperCase());
 
   /**
    * Load next page.
@@ -113,10 +114,6 @@ export default function Products({
     const currentRequestId = requestIdRef.current;
 
     try {
-      console.log(
-        `[Products] Fetching category=${ctg}, page=${nextPage}`,
-      );
-
       const response = await fetchProducts(ctg, nextPage);
 
       /*
@@ -127,10 +124,6 @@ export default function Products({
       }
 
       const newProducts = response?.products ?? [];
-
-      console.log(
-        `[Products] Received ${newProducts.length} products for page ${nextPage}`,
-      );
 
       /*
        * No more products.
@@ -267,7 +260,7 @@ export default function Products({
       content: "Collections",
     },
     {
-      link: products[0]?.categoryId?.id || "Products",
+      link: `/collections/${category.slug}`,
       content: categoryName,
     },
   ];
@@ -276,6 +269,9 @@ export default function Products({
     <div className="max-w-screen min-h-screen overflow-x-hidden bg-gradient-to-b from-gray-50 to-white">
       {/* ================= HERO ================= */}
       <div className="relative bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 pb-16 pt-24 text-white">
+        {category.bannerUrl && (
+          <Image src={category.bannerUrl} alt="" fill priority sizes="100vw" className="object-cover opacity-40" />
+        )}
         <div className="absolute inset-0 bg-black/20" />
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -289,6 +285,7 @@ export default function Products({
                       <BreadcrumbLink
                         href={n.link.toString()}
                         className="hover:text-white"
+                        aria-label={typeof n.content === "string" ? undefined : "Home"}
                       >
                         {n.content}
                       </BreadcrumbLink>
@@ -321,9 +318,7 @@ export default function Products({
             </h1>
 
             <p className="mx-auto mb-6 max-w-3xl text-lg leading-relaxed text-gray-300 sm:mb-8 sm:text-xl">
-              Discover our exquisite collection of{" "}
-              {categoryName.toLowerCase()} crafted with precision and
-              artistry from the finest Makrana marble.
+              {category.description || `Discover our exquisite collection of ${categoryName.toLowerCase()} crafted with precision and artistry from the finest Makrana marble.`}
             </p>
 
             {/* Stats */}
@@ -383,6 +378,8 @@ export default function Products({
                   variant={viewMode === "grid" ? "default" : "ghost"}
                   size="sm"
                   onClick={() => setViewMode("grid")}
+                  aria-label="Show as grid"
+                  aria-pressed={viewMode === "grid"}
                   className={
                     viewMode === "grid"
                       ? "rounded-none bg-amber-600 hover:bg-amber-700"
@@ -396,6 +393,8 @@ export default function Products({
                   variant={viewMode === "list" ? "default" : "ghost"}
                   size="sm"
                   onClick={() => setViewMode("list")}
+                  aria-label="Show as list"
+                  aria-pressed={viewMode === "list"}
                   className={
                     viewMode === "list"
                       ? "rounded-none bg-amber-600 hover:bg-amber-700"

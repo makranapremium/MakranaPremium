@@ -1,5 +1,7 @@
-import React from "react";
+import type { Metadata } from "next";
 import LoginForm from "./LoginForm";
+
+export const metadata: Metadata = { title: { absolute: "Admin Login | Makrana Premium" }, robots: "noindex, nofollow" };
 
 const Page = () => {
   return (

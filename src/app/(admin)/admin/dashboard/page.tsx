@@ -1,133 +1,76 @@
-"use client";
+import Link from "next/link";
+import { DayBars, RankBars } from "@/components/admin/cms/charts";
+import Stat from "@/components/admin/cms/stat";
+import { Badge, Empty, PageTitle, Panel } from "@/components/admin/cms/ui";
+import type { Data } from "@/cms/fields";
+import { can } from "@/cms/permissions";
+import { requireUser } from "@/cms/server/auth";
+import { ActivityLog } from "@/cms/server/models";
+import { seoOverview } from "@/cms/server/seo";
+import { contentStats, leadStats } from "@/cms/server/stats";
+import { plain } from "@/cms/server/store";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
-import {
-  Boxes,
-  Package,
-  FileText,
-} from "lucide-react";
-import Visitors from "@/components/admin/visitors";
+const when = (d: string) => new Date(d).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
-export default function AdminDashboard() {
-  const router = useRouter();
+export default async function AdminDashboard({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
+  const user = await requireUser();
+  const may = (m: Parameters<typeof can>[1]) => can(user.role, m);
+  const [{ denied }, content, leads, seo, activity] = await Promise.all([
+    searchParams,
+    contentStats(),
+    may("leads") ? leadStats() : null,
+    seoOverview(),
+    may("activity") ? ActivityLog.find().sort({ at: -1 }).limit(7).lean() : null,
+  ]);
+  const issues = seo.filter((r) => r.issues.length).length;
+  const link = (m: Parameters<typeof can>[1], href: string) => (may(m) ? href : undefined);
+  const recent = plain<Data[]>(leads?.recent ?? []);
+  const log = plain<Data[]>(activity ?? []);
 
   return (
-    <div className="mt-20 min-h-screen bg-gradient-to-br from-gray-50 via-white to-amber-50">
-      <div className="mx-auto max-w-7xl px-6 py-16">
-        {/* Header */}
-        <div className="mb-12 text-center">
-          <h1 className="mb-4 text-4xl font-bold text-gray-900">
-            Admin Dashboard
-          </h1>
+    <>
+      <PageTitle title={"Welcome, " + user.name} text="Here is what is happening on your website" />
+      {denied && <p role="alert" className="mb-6 rounded-xl bg-[#f6ecd6] px-4 py-3 text-sm">Your role does not include that screen. Ask a Super Admin if you need it.</p>}
 
-          <p className="text-xl text-gray-600">
-            Manage products, categories, and marble blogs with ease.
-          </p>
+      {leads && (
+        <div className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <Stat label="Total leads" value={leads.total} href="/admin/leads" />
+          <Stat label="New leads" value={leads.new} note="Waiting for a reply" href="/admin/leads?status=new" />
+          <Stat label="Contacted" value={leads.contacted} href="/admin/leads?status=contacted" />
+          <Stat label="Converted" value={leads.converted} href="/admin/leads?status=converted" />
         </div>
-
-        {/* Management Cards */}
-        <div className="mb-12 grid grid-cols-1 gap-8 md:grid-cols-3">
-          {/* Products Management */}
-          <Card
-            className="cursor-pointer border-0 bg-white shadow-lg transition-all duration-300 hover:-translate-y-2 hover:shadow-xl"
-            onClick={() => router.push("/admin/products")}
-          >
-            <CardHeader className="flex flex-row items-center justify-between pb-4">
-              <div>
-                <CardTitle className="text-2xl font-bold text-gray-900">
-                  Manage Products
-                </CardTitle>
-
-                <p className="mt-2 text-gray-600">
-                  Add, edit, and delete marble products from your collection.
-                </p>
-              </div>
-
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-blue-100">
-                <Package className="h-8 w-8 text-blue-600" />
-              </div>
-            </CardHeader>
-
-            <CardContent>
-              <Button
-                variant="outline"
-                className="w-full border-blue-200 bg-transparent text-blue-700 hover:bg-blue-50"
-              >
-                Go to Products
-              </Button>
-            </CardContent>
-          </Card>
-
-          {/* Categories Management */}
-          <Card
-            className="cursor-pointer border-0 bg-white shadow-lg transition-all duration-300 hover:-translate-y-2 hover:shadow-xl"
-            onClick={() => router.push("/admin/categories")}
-          >
-            <CardHeader className="flex flex-row items-center justify-between pb-4">
-              <div>
-                <CardTitle className="text-2xl font-bold text-gray-900">
-                  Manage Categories
-                </CardTitle>
-
-                <p className="mt-2 text-gray-600">
-                  Organize your marble products into categories.
-                </p>
-              </div>
-
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-green-100">
-                <Boxes className="h-8 w-8 text-green-600" />
-              </div>
-            </CardHeader>
-
-            <CardContent>
-              <Button
-                variant="outline"
-                className="w-full border-green-200 bg-transparent text-green-700 hover:bg-green-50"
-              >
-                Go to Categories
-              </Button>
-            </CardContent>
-          </Card>
-
-          {/* Blog Management */}
-          <Card
-            className="cursor-pointer border-0 bg-white shadow-lg transition-all duration-300 hover:-translate-y-2 hover:shadow-xl"
-            onClick={() => router.push("/admin/blogs")}
-          >
-            <CardHeader className="flex flex-row items-center justify-between pb-4">
-              <div>
-                <CardTitle className="text-2xl font-bold text-gray-900">
-                  Manage Blogs
-                </CardTitle>
-
-                <p className="mt-2 text-gray-600">
-                  Create and manage marble slab guides and articles.
-                </p>
-              </div>
-
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-amber-100">
-                <FileText className="h-8 w-8 text-amber-600" />
-              </div>
-            </CardHeader>
-
-            <CardContent>
-              <Button
-                variant="outline"
-                className="w-full border-amber-200 bg-transparent text-amber-700 hover:bg-amber-50"
-              >
-                Go to Blogs
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Visitors Analytics */}
-        <div className="overflow-hidden rounded-2xl border-0 bg-white shadow-lg">
-          <Visitors />
-        </div>
+      )}
+      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Stat label="Products" value={content.products} note={content.liveProducts + " published"} href={link("catalog", "/admin/products")} />
+        <Stat label="Collections" value={content.collections} note={content.liveCollections + " published"} href={link("catalog", "/admin/collections")} />
+        <Stat label="Pages" value={content.pages} note={content.livePages + " published, " + content.draftPages + " draft"} href={link("content", "/admin/pages")} />
+        <Stat label="Addresses with SEO issues" value={issues} note={"of " + seo.length + " in total"} href={link("seo", "/admin/seo")} />
       </div>
-    </div>
+
+      {leads && (
+        <div className="mb-6 grid gap-6 lg:grid-cols-3">
+          <Panel title="Enquiries" text="Last 30 days" className="lg:col-span-2">{leads.trend.some((d) => d.n) ? <DayBars data={leads.trend} unit="enquiries" /> : <Empty title="No enquiries in the last 30 days" text="The chart fills in as enquiries arrive." />}</Panel>
+          <Panel title="Leads by source">{leads.sources.length ? <RankBars data={leads.sources} /> : <p className="text-sm text-stone-600">No enquiries yet.</p>}</Panel>
+        </div>
+      )}
+      <div className="grid gap-6 lg:grid-cols-3">
+        {leads && (
+          <Panel title="Recent enquiries" className="lg:col-span-2" action={<Link href="/admin/leads" className="text-sm text-gold-dark hover:underline">View all</Link>}>
+            {recent.length ? <ul className="divide-y divide-stone-100">{recent.map((l) => <li key={l.id}><Link href={"/admin/leads/" + l.id} className="flex items-center justify-between gap-4 py-3 text-sm hover:text-gold-dark"><span className="min-w-0"><span className="block truncate font-medium">{l.name}</span><span className="block truncate text-xs text-stone-600">{l.product || l.message}</span></span><span className="shrink-0 text-right"><Badge value={l.status} /><span className="mt-1 block text-xs text-stone-500">{when(l.createdAt)}</span></span></Link></li>)}</ul> : <p className="text-sm text-stone-600">Enquiries from your website forms will appear here.</p>}
+          </Panel>
+        )}
+        {leads && <Panel title="Leads by product">{leads.products.length ? <RankBars data={leads.products} /> : <p className="text-sm text-stone-600">Shows which products people ask about, once enquiries come in from product pages.</p>}</Panel>}
+        {activity && (
+          <Panel title="Recent activity" className="lg:col-span-2" action={<Link href="/admin/activity" className="text-sm text-gold-dark hover:underline">View all</Link>}>
+            {log.length ? <ul className="space-y-3 text-sm">{log.map((a) => <li key={a.id} className="flex justify-between gap-4"><span className="min-w-0 truncate"><b className="font-medium">{a.user}</b> {a.action} {a.entity}: {a.label}</span><span className="shrink-0 text-xs text-stone-500">{when(a.at)}</span></li>)}</ul> : <p className="text-sm text-stone-600">Changes made in this panel are listed here.</p>}
+          </Panel>
+        )}
+        <Panel title="Website content">
+          <dl className="space-y-3 text-sm">
+            {[["Published pages", content.livePages], ["Draft pages", content.draftPages], ["Pages with unpublished edits", content.edits], ["Draft products", content.products - content.liveProducts], ["Draft collections", content.collections - content.liveCollections], ["Blog posts", content.blogs]].map(([k, v]) => <div key={k} className="flex justify-between"><dt className="text-stone-600">{k}</dt><dd className="font-medium">{v}</dd></div>)}
+          </dl>
+        </Panel>
+      </div>
+    </>
   );
 }

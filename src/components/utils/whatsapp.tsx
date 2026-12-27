@@ -12,7 +12,7 @@ import {
 } from "../ui/card";
 import { Button } from "../ui/button";
 
-const WhatsAppContact = () => {
+const WhatsAppContact = ({ name, logo, href }: { name: string; logo: string; href: string }) => {
   const [open, setOpen] = useState(false);
 
   return (
@@ -26,7 +26,7 @@ const WhatsAppContact = () => {
           >
             <Image
               unoptimized
-              alt="whatsapp"
+              alt=""
               src="/whatsapp.svg"
               width={30}
               height={30}
@@ -45,13 +45,13 @@ const WhatsAppContact = () => {
               <div className="flex items-center gap-2 text-white">
                 <Image
                   unoptimized
-                  src="/logo.png"
-                  alt="MakranaPremium"
+                  src={logo}
+                  alt=""
                   width={40}
                   height={40}
                 />
                 <div>
-                  <CardTitle>Makrana Premium</CardTitle>
+                  <CardTitle>{name}</CardTitle>
                   <CardDescription className="text-white">
                     Replies within 1 day
                   </CardDescription>
@@ -61,10 +61,11 @@ const WhatsAppContact = () => {
             <CardContent>
               <Card>
                 <CardHeader>
-                  <CardTitle>Makrana Premium</CardTitle>
+                  <CardTitle>{name}</CardTitle>
                   <CardDescription>
-                    <p>Hi there!</p>
-                    <p>How can I help you?</p>
+                    Hi there!
+                    <br />
+                    How can I help you?
                   </CardDescription>
                 </CardHeader>
               </Card>
@@ -74,7 +75,7 @@ const WhatsAppContact = () => {
                 Close
               </Button>
               <a
-                href="https://wa.me/917976973338?text=How can I buy these products?"
+                href={href}
                 target="_blank"
                 rel="noopener noreferrer"
               >
