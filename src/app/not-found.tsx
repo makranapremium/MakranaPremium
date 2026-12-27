@@ -4,7 +4,7 @@ import { ArrowLeft, Layers3 } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <main className="relative flex min-h-[calc(100vh-80px)] items-center justify-center overflow-hidden bg-stone-50 px-6">
+    <div className="relative flex min-h-[calc(100vh-80px)] items-center justify-center overflow-hidden bg-stone-50 px-6">
       {/* Subtle marble texture */}
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.035]"
@@ -82,6 +82,6 @@ export default function NotFound() {
           Crafted in stone · Built to last
         </p>
       </div>
-    </main>
+    </div>
   );
 }

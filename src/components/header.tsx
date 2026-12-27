@@ -2,21 +2,27 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Menu, X, ChevronDown } from "lucide-react";
+import { Menu, X, ChevronDown, Phone } from "lucide-react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { navSections } from "@/lib/constant";
+import type { Data } from "@/cms/fields";
+import { telHref } from "@/cms/settings";
 
-export default function Header() {
+interface NavItem { name: string; url: string; hasDropdown: boolean; dropdownItems: { name: string; url: string }[] }
+
+export default function Header({ header, logo, phone, gst, collections }: { header: Data; logo: string; phone: string; gst?: string; collections: { name: string; slug: string }[] }) {
+  const navSections: NavItem[] = (header.menu ?? []).map((m: Data) => {
+    const dropdownItems = m.auto === "collections"
+      ? collections.map((c) => ({ name: c.name.replace(/\b\w/g, (l) => l.toUpperCase()), url: "/collections/" + c.slug }))
+      : (m.children ?? []).map((c: Data) => ({ name: c.label, url: c.url }));
+    return { name: m.label, url: m.url, hasDropdown: dropdownItems.length > 0, dropdownItems };
+  });
   const [menuOpen, setMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState("home");
 
   // Only ONE dropdown can be open at a time.
   // null = no dropdown is open.
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
-
-  const [mounted, setMounted] = useState(false);
 
   const pathname = usePathname();
 
@@ -36,13 +42,6 @@ export default function Header() {
   }, [menuOpen]);
 
   /*
-   * Prevent hydration mismatch.
-   */
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  /*
    * Handle header scroll state.
    */
   useEffect(() => {
@@ -55,35 +54,6 @@ export default function Header() {
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
-  }, []);
-
-  /*
-   * Intersection Observer for active sections.
-   */
-  useEffect(() => {
-    const options = {
-      root: null,
-      rootMargin: "-50px 0px -50px 0px",
-      threshold: 0.3,
-    };
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          setActiveSection(entry.target.id);
-        }
-      });
-    }, options);
-
-    navSections.forEach((section) => {
-      const element = document.getElementById(section.name);
-
-      if (element) {
-        observer.observe(element);
-      }
-    });
-
-    return () => observer.disconnect();
   }, []);
 
   /*
@@ -113,26 +83,10 @@ export default function Header() {
   const isHomePage = pathname === "/";
 
   /*
-   * Don't render until mounted.
-   */
-  if (!mounted) {
-    return null;
-  }
-
-  /*
    * Helper for determining whether a navigation item is active.
    */
-  const isSectionActive = (sectionName: string, sectionUrl: string) => {
-    return (
-      pathname === sectionUrl ||
-      (sectionName === "home" && pathname === "/") ||
-      (sectionName === "about" && pathname === "/about") ||
-      (sectionName === "collections" &&
-        pathname.startsWith("/collections")) ||
-      (sectionName === "blogs" && pathname.startsWith("/blogs")) ||
-      (sectionName === "contact us" && pathname === "/contact")
-    );
-  };
+  const isSectionActive = (url: string) =>
+    pathname === url || (url !== "/" && pathname.startsWith(url + "/"));
 
   return (
     <>
@@ -156,7 +110,7 @@ export default function Header() {
             <div className="relative">
               <Image
                 className="rounded-full aspect-square w-12 h-12 group-hover:scale-110 transition-transform duration-300"
-                src="/logo.png"
+                src={logo}
                 alt="Makrana Premium"
                 width={48}
                 height={48}
@@ -165,26 +119,39 @@ export default function Header() {
               <div className="absolute inset-0 rounded-full bg-gradient-to-r from-yellow-400 to-orange-400 opacity-0 group-hover:opacity-20 transition-opacity duration-300" />
             </div>
 
-            <div className="hidden sm:block">
-              <h1
-                className={`text-xl font-bold ${
+            {/* Phones only have room for the GST number beside the logo */}
+            <div>
+              <p
+                className={`hidden sm:block text-xl font-bold ${
                   isScrolled || !isHomePage
                     ? "text-gray-900"
                     : "text-white"
                 }`}
               >
-                Makrana Premium
-              </h1>
+                {header.name}
+              </p>
 
               <p
-                className={`text-xs ${
+                className={`hidden sm:block text-xs ${
                   isScrolled || !isHomePage
                     ? "text-gray-600"
                     : "text-gray-300"
                 }`}
               >
-                Premium Marble Collection
+                {header.tagline}
               </p>
+
+              {gst && (
+                <p
+                  className={`text-xs whitespace-nowrap ${
+                    isScrolled || !isHomePage
+                      ? "text-gray-600"
+                      : "text-gray-300"
+                  }`}
+                >
+                  GSTIN: {gst}
+                </p>
+              )}
             </div>
           </Link>
 
@@ -194,10 +161,7 @@ export default function Header() {
 
           <nav className="hidden lg:flex items-center space-x-8">
             {navSections.map((section) => {
-              const isActive = isSectionActive(
-                section.name,
-                section.url
-              );
+              const isActive = isSectionActive(section.url);
 
               const isDropdownOpen =
                 openDropdown === section.name;
@@ -257,7 +221,7 @@ export default function Header() {
 
                   {section.hasDropdown && (
                     <div
-                      className={`absolute top-full left-0 pt-2 w-48 transition-all duration-200 ${
+                      className={`absolute top-full left-0 pt-2 w-56 transition-all duration-200 ${
                         isDropdownOpen
                           ? "opacity-100 visible translate-y-0 pointer-events-auto"
                           : "opacity-0 invisible -translate-y-2 pointer-events-none"
@@ -287,13 +251,23 @@ export default function Header() {
                 </div>
               );
             })}
+            {header.showPhone && (
+              <a href={telHref(phone)} className={`flex items-center gap-2 text-sm font-medium ${isScrolled || !isHomePage ? "text-gray-700" : "text-white"}`}>
+                <Phone className="h-4 w-4" /> {phone}
+              </a>
+            )}
+            {header.ctaEnabled && header.ctaLabel && (
+              <Link href={header.ctaUrl || "/contact"} className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700">
+                {header.ctaLabel}
+              </Link>
+            )}
           </nav>
 
           {/* ===================================================== */}
           {/* Mobile Menu Button */}
           {/* ===================================================== */}
 
-          <div className="sm:hidden flex items-center space-x-4">
+          <div className="lg:hidden flex items-center space-x-4">
             <button
               onClick={() => {
                 setMenuOpen((prev) => !prev);
@@ -339,7 +313,7 @@ export default function Header() {
 
           {/* Menu Content */}
           <div
-            className={`h-screen absolute top-0 right-0 w-80 max-w-[85vw] bg-white shadow-2xl transform transition-transform duration-300 ${
+            className={`h-screen overflow-y-auto absolute top-0 right-0 w-80 max-w-[85vw] bg-white shadow-2xl transform transition-transform duration-300 ${
               menuOpen
                 ? "translate-x-0"
                 : "translate-x-full"
@@ -351,20 +325,22 @@ export default function Header() {
                 <Image
                   unoptimized={true}
                   className="rounded-full w-10 h-10"
-                  src="/logo.png"
+                  src={logo}
                   alt="Makrana Premium"
                   width={40}
                   height={40}
                 />
 
                 <div>
-                  <h2 className="font-bold text-gray-900">
-                    Makrana Premium
-                  </h2>
+                  <p className="font-bold text-gray-900">
+                    {header.name}
+                  </p>
 
                   <p className="text-xs text-gray-600">
-                    Premium Marble
+                    {header.tagline}
                   </p>
+
+                  {gst && <p className="text-xs text-gray-600">GSTIN: {gst}</p>}
                 </div>
               </div>
 
@@ -380,10 +356,7 @@ export default function Header() {
             {/* Mobile Navigation */}
             <div className="p-6 space-y-2">
               {navSections.map((section) => {
-                const isActive = isSectionActive(
-                  section.name,
-                  section.url
-                );
+                const isActive = isSectionActive(section.url);
 
                 return (
                   <div key={section.name}>
@@ -408,7 +381,7 @@ export default function Header() {
                     </Link>
 
                     {/* Mobile Dropdown Items */}
-                    {section.hasDropdown && (
+                    {section.hasDropdown && header.mobileDropdowns && (
                       <div className="ml-4 mt-2 space-y-1">
                         {section.dropdownItems?.map((item) => (
                           <Link
@@ -429,6 +402,16 @@ export default function Header() {
                   </div>
                 );
               })}
+              {header.ctaEnabled && header.ctaLabel && (
+                <Link href={header.ctaUrl || "/contact"} onClick={() => setMenuOpen(false)} className="mt-4 block rounded-lg bg-amber-600 px-4 py-3 text-center font-medium text-white">
+                  {header.ctaLabel}
+                </Link>
+              )}
+              {header.mobileContact && (
+                <a href={telHref(phone)} className="mt-2 flex items-center justify-center gap-2 py-3 font-medium text-gray-700">
+                  <Phone className="h-4 w-4" /> {phone}
+                </a>
+              )}
             </div>
           </div>
         </div>

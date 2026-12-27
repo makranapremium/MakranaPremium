@@ -1,4 +1,6 @@
 import { connectDB } from "@/lib/db";
+import { guard, HttpError } from "@/cms/server/auth";
+import { logActivity, refreshSite } from "@/cms/server/store";
 import { Blog } from "@/lib/models";
 import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
@@ -22,7 +24,7 @@ export async function GET(request: NextRequest) {
 
     const limit = Math.min(
       Math.max(Number(searchParams.get("limit") || "12"), 1),
-      50,
+      100,
     );
 
     if (category && !["marble-slab", "article"].includes(category)) {
@@ -66,6 +68,7 @@ export async function GET(request: NextRequest) {
       hasMore: skip + formattedBlogs.length < total,
     });
   } catch (error) {
+    if (error instanceof HttpError) return NextResponse.json({ message: error.message }, { status: error.status });
     console.error("[GET /api/blogs]", error);
 
     return NextResponse.json(
@@ -86,6 +89,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     await connectDB();
+    const user = await guard(request, "blogs");
 
     const body = await request.json();
     const { title, slug, category, featuredImage, content, seo } = body;
@@ -97,13 +101,13 @@ export async function POST(request: NextRequest) {
         { status: 400 },
       );
     }
-    if (!seo.metaTitle?.trim()) {
+    if (!seo?.metaTitle?.trim()) {
       return NextResponse.json(
         { message: "Meta Title is required" },
         { status: 400 },
       );
     }
-    if (!seo.metaDescription?.trim()) {
+    if (!seo?.metaDescription?.trim()) {
       return NextResponse.json(
         { message: "Meta Description is required" },
         { status: 400 },
@@ -131,7 +135,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const finalSlug = slugify(slug);
+    const finalSlug = slugify(String(slug || title), { lower: true, strict: true });
 
     // Check duplicate slug
     const existingBlog = await Blog.findOne({
@@ -151,12 +155,14 @@ export async function POST(request: NextRequest) {
       title: title.trim(),
       slug: finalSlug,
       category,
-      seo,
+      seo: { metaTitle: String(seo.metaTitle), metaDescription: String(seo.metaDescription) },
       featuredImage,
       content,
       publishedAt: new Date(),
     });
 
+    await logActivity(user, "created", "blog post", blog.title);
+    refreshSite();
     return NextResponse.json(
       {
         message: "Blog created successfully",
@@ -176,6 +182,7 @@ export async function POST(request: NextRequest) {
       { status: 201 },
     );
   } catch (error: unknown) {
+    if (error instanceof HttpError) return NextResponse.json({ message: error.message }, { status: error.status });
     console.error("Create blog error:", error);
 
     // Mongo duplicate key

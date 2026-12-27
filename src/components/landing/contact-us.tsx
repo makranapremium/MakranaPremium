@@ -16,8 +16,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "../ui/label";
+import { LeadExtras, submitLead, useElapsed } from "../lead-form";
+import { bold } from "../blocks/shared";
+import type { Data } from "@/cms/fields";
+import { telHref } from "@/cms/settings";
 
-const ContactUs = () => {
+const ContactUs = ({ data, business: b }: { data: Data; business: Data }) => {
+  const elapsed = useElapsed();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
@@ -28,11 +33,11 @@ const ContactUs = () => {
       title: "Visit Our Showroom",
       content: (
         <>
-          Opposite to Modi Masjid
+          {b.street}
           <br />
-          Bypass Road, Makrana - 341505
+          {b.street2}, {b.city} - {b.postcode}
           <br />
-          Rajasthan, India
+          {b.state}, {b.country}
         </>
       ),
     },
@@ -41,10 +46,10 @@ const ContactUs = () => {
       title: "Call Us",
       content: (
         <a 
-          href="tel:+917976973338"
+          href={telHref(b.phone)}
           className="text-gray-600 transition-colors hover:text-amber-600"
         >
-          +91 79769 73338
+          {b.phone}
         </a>
       ),
     },
@@ -53,10 +58,10 @@ const ContactUs = () => {
       title: "Email Us",
       content: (
         <a
-          href="mailto:abdulriyaz1009+resend@gmail.com"
+          href={"mailto:" + b.email}
           className="break-all text-gray-600 transition-colors hover:text-amber-600"
         >
-          abdulriyaz1009@gmail.com
+          {b.email}
         </a>
       ),
     },
@@ -66,59 +71,20 @@ const ContactUs = () => {
     event: React.FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
+    const form = event.currentTarget;
 
     setIsSubmitting(true);
     setSuccessMessage("");
     setErrorMessage("");
 
-    const form = event.currentTarget;
-
-    const formData = new FormData(form);
-
-    const data = {
-      name: formData.get("name"),
-      phone: formData.get("phone"),
-      email: formData.get("email"),
-      message: formData.get("message"),
-    };
-
     try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          result.error || "Failed to send enquiry."
-        );
-      }
-
+      await submitLead(form, { source: "Homepage form", elapsed: elapsed() });
       setSuccessMessage(
-        "Thank you! Your enquiry has been sent successfully. We will get back to you shortly."
+        "Thank you! We have received your enquiry and will get back to you shortly."
       );
-
-      // Clear form
       form.reset();
-
-      // Scroll slightly so the success message is visible
-      window.scrollTo({
-        top: window.scrollY - 100,
-        behavior: "smooth",
-      });
     } catch (error) {
-      console.error("Form submission error:", error);
-
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "Sorry, we couldn't send your enquiry. Please try again."
-      );
+      setErrorMessage((error as Error).message);
     } finally {
       setIsSubmitting(false);
     }
@@ -141,23 +107,21 @@ const ContactUs = () => {
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-700">
             <MessageCircle className="h-4 w-4" />
 
-            Enquire With Us
+            {data.badge}
           </div>
 
           <h2 className="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl lg:text-6xl">
-            Let&apos;s Create
+            {data.title}{" "}
 
             <span className="block bg-gradient-to-r from-amber-600 to-orange-500 bg-clip-text text-transparent">
-              Something Timeless
+              {data.highlight}
             </span>
           </h2>
 
           <div className="mx-auto mt-6 h-1 w-20 rounded-full bg-amber-600" />
 
           <p className="mt-6 text-base leading-8 text-gray-600 sm:text-lg">
-            Looking for premium marble handicrafts, sculptures, slabs,
-            or custom marble pieces? Share your requirements with us
-            and our team will be happy to assist you.
+            {bold(data.text)}
           </p>
         </div>
 
@@ -175,19 +139,17 @@ const ContactUs = () => {
                 </p>
 
                 <h3 className="mt-2 text-2xl font-bold text-gray-900 sm:text-3xl">
-                  Tell us what you&apos;re looking for
+                  {data.formTitle}
                 </h3>
 
                 <p className="mt-2 text-sm leading-6 text-gray-500 sm:text-base">
-                  Whether you need marble handicrafts, sculptures, slabs,
-                  custom designs, or a bulk order, share your requirements
-                  and we&apos;ll get back to you shortly.
+                  {data.formText}
                 </p>
               </div>
 
               <form
                 onSubmit={handleSubmit}
-                className="space-y-5"
+                className="relative space-y-5"
               >
                 {/* Name + Phone */}
 
@@ -273,6 +235,8 @@ const ContactUs = () => {
                     />
                   </div>
                 </div>
+
+                <LeadExtras disabled={isSubmitting} prefix="contact" />
 
                 {/* Enquiry */}
 
@@ -412,10 +376,10 @@ const ContactUs = () => {
                 </p>
 
                 <a
-                  href="tel:+917976973338"
+                  href={telHref(b.phone)}
                   className="mt-5 inline-flex items-center rounded-lg bg-white px-5 py-3 text-sm font-semibold text-gray-900 transition-colors hover:bg-amber-500 hover:text-white"
                 >
-                  +91 79769 73338
+                  {b.phone}
                 </a>
               </div>
             </div>
@@ -423,7 +387,7 @@ const ContactUs = () => {
 
           {/* ================= MAP ================= */}
 
-          <div className="mt-10">
+          {data.showMap !== false && b.mapEmbed && <div className="mt-10">
             <div className="mb-5">
               <p className="text-sm font-semibold uppercase tracking-wider text-amber-600">
                 Find Us
@@ -444,7 +408,7 @@ const ContactUs = () => {
 
                 <iframe
                   className="h-full w-full"
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3553.958011614139!2d74.7193789!3d27.031492699999998!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x396b9d9c4efc926b%3A0x53fccee254ac00b3!2sMakrana%20Premium!5e0!3m2!1sen!2sin!4v1794054144017!5m2!1sen!2sin"
+                  src={b.mapEmbed}
                   allowFullScreen
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
@@ -467,9 +431,9 @@ const ContactUs = () => {
                       </p>
 
                       <p className="mt-1 text-xs leading-5 text-gray-500">
-                        Opposite to Modi Masjid
+                        {b.street}
                         <br />
-                        Bypass Road, Makrana - 341505
+                        {b.street2}, {b.city} - {b.postcode}
                       </p>
                     </div>
 
@@ -477,7 +441,7 @@ const ContactUs = () => {
                 </div>
               </div>
             </div>
-          </div>
+          </div>}
 
         </div>
       </div>

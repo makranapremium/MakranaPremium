@@ -24,20 +24,20 @@ export default function CategoryCard({
   };
 
   return (
-    // <Link href={`/collections/${category.id}`} className="group block">
     <Link href={`/collections/${category.slug}`} className="group block">
       <div className="rounded-2xl bg-white border border-gray-200 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden">
         {/* Image */}
         <div className="relative overflow-hidden">
           <Image
-            src={category.imageUrl || "/placeholder.svg"}
-            alt={category.name}
+            src={category.imageUrl || "/about.jpg"}
+            alt={category.imageAlt || category.name}
+            sizes="(max-width: 640px) 100vw, (max-width: 1200px) 50vw, 400px"
             width={600}
             height={400}
             className="
               w-full
               object-cover
-              min-[540]:h-64
+              min-[540px]:h-64
               transition-transform duration-500
               group-hover:scale-105
             "

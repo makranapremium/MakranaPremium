@@ -1,23 +1,6 @@
-import { getCategories } from "@/lib/actions";
-import AdminCategories from "./AdminCategories";
+import { redirect } from "next/navigation";
 
-export default async function ProductsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ [key: string]: string }>;
-}) {
-  const { page, order } = await searchParams;
-
-  const { categories, totalPages } = await getCategories(
-    typeof Number(page) == "number" ? Number(page) : 1,
-    order
-  );
-
-  return (
-    <AdminCategories
-      page={Number(page || 1)}
-      categories={categories}
-      totalPages={totalPages}
-    />
-  );
+/** Categories are now called collections. */
+export default function CategoriesPage() {
+  redirect("/admin/collections");
 }

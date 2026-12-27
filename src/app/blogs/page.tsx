@@ -1,57 +1,20 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, Gem } from "lucide-react";
 
-import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { headerOf, PageHead, pageMetadata } from "@/components/cms-page";
+import { getPage } from "@/cms/server/store";
 
-export const metadata: Metadata = {
-  title: "Makrana Marble Blog | Guides, Design Ideas & Marble Insights",
-  description:
-    "Explore the world of Makrana marble through expert guides, marble slab insights, selection tips, pricing information, interior design inspiration, marble articles, and craftsmanship stories from Rajasthan.",
-  keywords: [
-    "Makrana marble blog",
-    "Makrana marble guides",
-    "marble slab guide",
-    "marble slab types",
-    "marble slab prices",
-    "Makrana marble articles",
-    "marble design ideas",
-    "marble interior design",
-    "marble care tips",
-    "marble craftsmanship",
-    "Rajasthan marble",
-    "marble buying guide",
-  ],
-  alternates: {
-    canonical: "https://www.makranapremium.com/blogs",
-  },
-  openGraph: {
-    title: "Makrana Marble Blog | Makrana Premium",
-    description:
-      "Discover marble slab guides, marble articles, design inspiration, buying tips, and expert insights about authentic Makrana marble.",
-    url: `https://www.makranapremium.com/blogs`,
-    siteName: "Makrana Premium",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Makrana Marble Blog | Makrana Premium",
-    description:
-      "Read marble guides, slab insights, design inspiration, and expert articles about Makrana marble.",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-    },
-  },
-};
+export const revalidate = 300;
+export const generateMetadata = () => pageMetadata("/blogs");
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const page = await getPage("/blogs");
+  if (!page) notFound();
+  const h = headerOf(page);
   return (
-    <main className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
+    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
+      <PageHead kind="pages" entity={page} />
       {/* Hero */}
       <section className="relative overflow-hidden bg-gradient-to-r from-gray-950 via-gray-900 to-gray-950 pt-32 pb-20 text-white">
         <div className="absolute -left-40 top-20 h-80 w-80 rounded-full bg-amber-600/10 blur-3xl" />
@@ -60,19 +23,18 @@ export default function BlogPage() {
         <div className="relative mx-auto max-w-5xl px-6 text-center">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm font-medium text-amber-300">
             <BookOpen className="h-4 w-4" />
-            Marble Journal
+            {h.badge}
           </div>
 
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-            Explore the World of
+            {h.title}{" "}
             <span className="block text-amber-500">
-              Makrana Marble
+              {h.highlight}
             </span>
           </h1>
 
           <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-gray-300 sm:text-lg">
-            Discover marble guides, slab insights, design inspiration,
-            care tips, and stories from the world of premium marble.
+            {h.text}
           </p>
         </div>
       </section>
@@ -131,6 +93,6 @@ export default function BlogPage() {
           </Link>
         </div>
       </section>
-    </main>
+    </div>
   );
 }
