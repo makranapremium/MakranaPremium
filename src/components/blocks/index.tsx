@@ -11,6 +11,7 @@ import MasonryLayout from "@/components/utils/masonry-layout";
 import ContactUs from "@/components/landing/contact-us";
 import ContactPage from "@/components/contact-page";
 import RichText from "@/components/rich-text";
+import FaqSection from "@/components/faq-section";
 import type { Section } from "@/cms/blocks";
 import type { Data } from "@/cms/fields";
 import type { CategoryType, ProductType } from "@/lib/types";
@@ -451,6 +452,8 @@ async function FaqBlock({ data }: P) {
   );
 }
 
+const PageFaq = ({ data }: P) => <FaqSection title={data.title} text={data.text} items={data.items} />;
+
 function CtaBlock({ data }: P) {
   return (
     <section className="py-20 px-6 bg-white">
@@ -516,6 +519,6 @@ function Policy({ data }: P) {
 
 const VIEWS: Record<string, (p: P) => ReactNode | Promise<ReactNode>> = {
   hero: Hero, pageHero: PageHero, imageText: ImageText, story: Story, gallery: Gallery, productGrid: ProductGrid, collectionGrid: CollectionGrid,
-  whyChooseUs: WhyChooseUs, stats: Stats, process: Process, timeline: Timeline, team: Team, testimonials: Testimonials, faq: FaqBlock, cta: CtaBlock,
+  whyChooseUs: WhyChooseUs, stats: Stats, process: Process, timeline: Timeline, team: Team, testimonials: Testimonials, faq: FaqBlock, pageFaq: PageFaq, cta: CtaBlock,
   video: Video, richText: RichTextBlock, contact: Contact, contactPage: ContactFull, policy: Policy,
 };

@@ -102,8 +102,9 @@ export function PageEditor({ page, siteUrl, isSuper, focus }: { page: Data; site
   useUnsaved(dirty);
   useEffect(() => { target.current?.scrollIntoView({ block: "center" }); }, []);
 
-  // Listing pages show one heading above an automatic list, so sections cannot be added there
+  // Listing pages show one heading above an automatic list. Only /collections accepts an extra section: its FAQ
   const listing = doc.sections.some((s) => s.type === "listingHeader");
+  const faqOnly = listing && page.path === "/collections";
   const setSections = (sections: Section[]) => setDoc({ ...doc, sections });
   const update = (id: string, patch: Partial<Section>) => setSections(doc.sections.map((s) => (s.id === id ? { ...s, ...patch } : s)));
   const shift = (i: number, by: number) => { const l = [...doc.sections]; l.splice(i + by, 0, ...l.splice(i, 1)); setSections(l); };
@@ -178,7 +179,7 @@ export function PageEditor({ page, siteUrl, isSuper, focus }: { page: Data; site
               </div>
             );
           })}
-          {!listing && <Button variant="outline" className="h-12 w-full rounded-2xl border-dashed border-stone-300 bg-transparent" onClick={() => setAdding(true)}><Plus />Add section</Button>}
+          {(!listing || faqOnly) && <Button variant="outline" className="h-12 w-full rounded-2xl border-dashed border-stone-300 bg-transparent" onClick={() => setAdding(true)}><Plus />Add section</Button>}
           <div className="flex flex-wrap justify-end gap-2 pt-4">
             {live.hasDraft && live.status === "published" && <Button variant="ghost" onClick={async () => { if (await confirm({ title: "Discard unpublished edits?", text: "The page goes back to what visitors see now.", action: "Discard" })) run("discard"); }}>Discard unpublished edits</Button>}
             {!page.system && live.status === "published" && <Button variant="ghost" className="text-red-700" onClick={async () => { if (await confirm({ title: "Take this page offline?", text: "Visitors will see a 'page not found' message until you publish it again.", action: "Take offline" })) run("unpublish"); }}>Take offline</Button>}
@@ -190,7 +191,7 @@ export function PageEditor({ page, siteUrl, isSuper, focus }: { page: Data; site
         <DialogContent className="max-h-[85vh] overflow-y-auto rounded-2xl sm:max-w-2xl">
           <DialogHeader><DialogTitle className="font-serif">Add a section</DialogTitle><DialogDescription>It is added at the bottom. You can move it afterwards.</DialogDescription></DialogHeader>
           <div className="grid gap-2 sm:grid-cols-2">
-            {Object.entries(BLOCKS).filter(([, d]) => !d.internal).map(([type, d]) => (
+            {Object.entries(BLOCKS).filter(([type, d]) => !d.internal && (!faqOnly || type === "pageFaq")).map(([type, d]) => (
               <button key={type} type="button" className="rounded-xl border border-stone-200 p-4 text-left hover:border-gold hover:bg-ivory" onClick={() => { const s = { id: newId(), type, enabled: true, data: blank(d.fields) }; setSections([...doc.sections, s]); setOpen(s.id); setAdding(false); }}>
                 <span className="block text-sm font-medium">{d.label}</span><span className="text-xs text-stone-600">{d.description}</span>
               </button>

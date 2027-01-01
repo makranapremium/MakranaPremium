@@ -8,6 +8,7 @@ export interface CategoryType {
   imageAlt?: string;
   bannerUrl?: string;
   description?: string;
+  faqs?: { question: string; answer: string }[];
   createdAt: string;
   updatedAt: string;
 }

@@ -72,7 +72,7 @@ export const getFaqs = cache(async (category = ""): Promise<Data[]> => {
 });
 
 export const getCollections = cache(async (): Promise<Data[]> =>
-  db(async () => plain(await Category.find(LIVE).sort({ order: 1, createdAt: -1 }).lean()), []));
+  db(async () => plain(await Category.find(LIVE).select("-faqs").sort({ order: 1, createdAt: -1 }).lean()), []));
 
 export async function getProductCards(filter: Data = {}, limit = 8): Promise<Data[]> {
   return db(async () => plain(await Product.find({ ...LIVE, ...filter }).select("-description").sort({ order: 1, createdAt: -1 }).limit(Math.min(Math.max(limit, 1), 48)).populate("categoryId", "name slug").lean()), []);

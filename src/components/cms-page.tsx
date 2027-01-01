@@ -3,6 +3,7 @@ import Link from "next/link";
 import Script from "next/script";
 import { notFound } from "next/navigation";
 import Blocks from "@/components/blocks";
+import FaqSection from "@/components/faq-section";
 import { buildMetadata, buildSchema, crumbsFor } from "@/cms/server/seo";
 import { getPage } from "@/cms/server/store";
 import type { Data } from "@/cms/fields";
@@ -77,6 +78,11 @@ export default async function CmsPage({ path }: { path: string }) {
     </>
   );
 }
+
+/** FAQ sections added to a listing page, which does not draw its other sections. */
+export const ListingFaqs = ({ page }: { page: Data }) => (
+  <>{(page.sections ?? []).filter((s: Data) => s.type === "pageFaq" && s.enabled).map((s: Data) => <FaqSection key={s.id} title={s.data.title} text={s.data.text} items={s.data.items} />)}</>
+);
 
 /** Heading text of the listing pages (/collections and /blogs). */
 export const headerOf = (page: Data | null): Data => page?.sections?.find((s: Data) => s.type === "listingHeader" && s.enabled)?.data ?? {};

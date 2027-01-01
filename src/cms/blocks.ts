@@ -1,5 +1,6 @@
 import type { Field } from "./fields";
 import { options } from "./fields";
+import { faqList } from "./faq";
 
 /** Page builder sections. Rendered by src/components/blocks/index.tsx. */
 export interface BlockDef { label: string; description: string; fields: Field[]; /** only used by built-in pages */ internal?: boolean }
@@ -68,6 +69,7 @@ export const BLOCKS: Record<string, BlockDef> = {
   },
   testimonials: { label: "Testimonials", description: "Published reviews from the Testimonials module", fields: [...title, area("text", "Text"), { name: "limit", label: "How many", type: "number", default: 6 }] },
   faq: { label: "FAQ Accordion", description: "Published questions from the FAQ module", fields: [...title, area("text", "Text"), t("category", "Only this FAQ category", { help: "Leave empty to show all" })] },
+  pageFaq: { label: "Page FAQ", description: "Questions written for this page only", fields: [t("title", "Heading", { default: "Frequently Asked Questions" }), area("text", "Text"), faqList("items", { help: "The section stays hidden until you add a question" })] },
   cta: { label: "Call to Action", description: "Heading with buttons", fields: [...title, area("text", "Text"), ...button("primary", "Main button"), ...button("secondary", "Second button")] },
   video: { label: "Video", description: "YouTube or uploaded video", fields: [...title, area("text", "Text"), { name: "video", label: "Video", type: "video", full: true, help: "Paste a YouTube link or choose an uploaded video" }] },
   richText: { label: "Rich Text", description: "Free text with headings, lists and images", fields: [...title, { name: "body", label: "Content", type: "richtext", full: true }] },

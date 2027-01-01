@@ -33,6 +33,7 @@ export interface ICategory extends Document {
   imageUrl: string;
   slug: string;
   description?: string;
+  faqs?: { question: string; answer: string }[];
   imageAlt?: string;
   bannerUrl?: string;
   status?: "published" | "draft";
@@ -196,6 +197,7 @@ const CategorySchema = new Schema<ICategory>(
     order: { type: Number, default: 0 },
     featured: { type: Boolean, default: false },
     inMenu: { type: Boolean, default: true },
+    faqs: { type: [{ _id: false, question: String, answer: String }], default: [] },
     seo: { type: Schema.Types.Mixed, default: {} },
   },
   {

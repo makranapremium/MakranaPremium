@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
+import FaqSection from "@/components/faq-section";
 import Products from "@/components/products";
 import { PageHead } from "@/components/cms-page";
 import { buildMetadata } from "@/cms/server/seo";
@@ -31,7 +32,8 @@ export default async function CategoryPage({ params }: PageProps) {
   return (
     <>
       <PageHead kind="collections" entity={category as unknown as Data} listed={products as unknown as Data[]} />
-      <Products category={category} categoryId={id} initialProducts={products} productCount={productCount} />
+      <Products category={{ ...category, faqs: undefined }} categoryId={id} initialProducts={products} productCount={productCount} />
+      <FaqSection items={category.faqs} />
     </>
   );
 }

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import CollectionsList from "@/components/collections-list";
-import { headerOf, PageHead, pageMetadata } from "@/components/cms-page";
+import { headerOf, ListingFaqs, PageHead, pageMetadata } from "@/components/cms-page";
 import { getCollections, getPage, getSettings } from "@/cms/server/store";
 import type { CategoryType } from "@/lib/types";
 
@@ -14,6 +14,7 @@ export default async function CollectionsPage() {
     <>
       <PageHead kind="pages" entity={page} listed={collections} />
       <CollectionsList categories={collections as unknown as CategoryType[]} heading={headerOf(page)} phone={business.phone} whatsapp={business.whatsapp} />
+      <ListingFaqs page={page} />
     </>
   );
 }

@@ -1,5 +1,6 @@
 import type { Field } from "./fields";
 import { options } from "./fields";
+import { faqList } from "./faq";
 import { ROLES, type Module } from "./permissions";
 import type { SeoKind } from "./seo";
 
@@ -34,6 +35,7 @@ export const RESOURCES: Record<string, Resource> = {
       { name: "imageUrl", label: "Thumbnail", type: "image", required: "publish", group: "Images" },
       { name: "imageAlt", label: "Thumbnail alt text", type: "text", group: "Images" },
       { name: "bannerUrl", label: "Page banner", type: "image", group: "Images" },
+      faqList("faqs", { group: "FAQ", help: "Shown at the bottom of this collection page. Leave empty to hide the section." }),
       status, order,
       { name: "featured", label: "Featured", type: "switch", default: false, group: "Publishing" },
       { name: "inMenu", label: "Show in website menu", type: "switch", default: true, group: "Publishing" },

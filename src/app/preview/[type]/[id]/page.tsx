@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { isValidObjectId } from "mongoose";
 import Blocks from "@/components/blocks";
 import CollectionsList from "@/components/collections-list";
-import { headerOf } from "@/components/cms-page";
+import { headerOf, ListingFaqs } from "@/components/cms-page";
+import FaqSection from "@/components/faq-section";
 import ProductView from "@/components/product-view";
 import Products from "@/components/products";
 import { requireUser } from "@/cms/server/auth";
@@ -39,7 +40,8 @@ async function render(type: string, id: string) {
     const doc = await Category.findById(id).lean();
     if (!doc) return null;
     const { products, productCount } = await getProducts(id);
-    return <Products category={plain<CategoryType>(doc)} categoryId={id} initialProducts={products} productCount={productCount} />;
+    const category = plain<CategoryType>(doc);
+    return <><Products category={category} categoryId={id} initialProducts={products} productCount={productCount} /><FaqSection items={category.faqs} /></>;
   }
   if (type !== "pages") return null;
   const doc = plain(await Page.findById(id).lean());
@@ -47,7 +49,7 @@ async function render(type: string, id: string) {
   const page = { ...doc, ...doc.draft };
   if (doc.path === "/collections") {
     const { business } = await getSettings();
-    return <CollectionsList categories={(await getCollections()) as unknown as CategoryType[]} heading={headerOf(page)} phone={business.phone} whatsapp={business.whatsapp} />;
+    return <><CollectionsList categories={(await getCollections()) as unknown as CategoryType[]} heading={headerOf(page)} phone={business.phone} whatsapp={business.whatsapp} /><ListingFaqs page={page} /></>;
   }
   const heading = headerOf(page);
   if (heading.title) return <section className="bg-gray-900 px-6 pb-20 pt-36 text-center text-white"><p className="text-sm text-amber-300">{heading.badge}</p><h1 className="mt-3 text-4xl font-bold sm:text-5xl">{heading.title} <span className="text-amber-300">{heading.highlight}</span></h1><p className="mx-auto mt-5 max-w-2xl text-gray-300">{heading.text}</p></section>;

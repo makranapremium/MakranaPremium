@@ -5,6 +5,7 @@ import { Blog, Category, Product } from "@/lib/models";
 import { Page } from "./models";
 import { getProducts } from "@/lib/actions";
 import { getCollections, getFaqs, getSettings, plain } from "./store";
+import { cleanFaqs, faqsFromContent, type FaqItem } from "../faq";
 import type { Data } from "../fields";
 import { autoSeo, cap, checkSeo, parseSchema, type SeoKind, type SeoRow } from "../seo";
 import { digits, type Settings } from "../settings";
@@ -69,6 +70,19 @@ function businessNodes(s: Settings): Data[] {
   return nodes;
 }
 
+/** The questions visitors can read on this page. */
+async function faqsOf(kind: SeoKind, e: Data): Promise<FaqItem[]> {
+  if (kind === "blogs") return faqsFromContent(e.content);
+  if (kind === "collections") return cleanFaqs(e.faqs);
+  if (kind !== "pages") return [];
+  const sections = (e.sections ?? []).filter((x: Data) => x.enabled);
+  const found = await Promise.all(sections.map((x: Data) =>
+    x.type === "pageFaq" ? x.data.items
+    : x.type === "faq" || x.type === "contactPage" ? getFaqs(x.data.category || x.data.faqCategory || "")
+    : []));
+  return cleanFaqs(found.flat());
+}
+
 /** All JSON-LD for one page as a single graph, with at most one node per @type. */
 export async function buildSchema(kind: SeoKind, e: Data, listed: Data[] = []): Promise<Data | null> {
   const s = await getSettings();
@@ -106,10 +120,8 @@ export async function buildSchema(kind: SeoKind, e: Data, listed: Data[] = []): 
     if (kind === "blogs" && c.article) {
       nodes.push(compact({ "@type": "BlogPosting", "@id": url + "#article", headline: e.title, description, url, image: abs(site, e.featuredImage), datePublished: e.publishedAt, dateModified: e.updatedAt, author: org, publisher: org, mainEntityOfPage: url }));
     }
-    if (c.faq && kind === "pages") {
-      const blocks = (e.sections ?? []).filter((x: Data) => x.enabled && (x.type === "faq" || x.type === "contactPage"));
-      const found = (await Promise.all(blocks.map((x: Data) => getFaqs(x.data.category || x.data.faqCategory || "")))).flat();
-      const faqs = [...new Map(found.map((f) => [f.question, f])).values()];
+    if (c.faq) {
+      const faqs = await faqsOf(kind, e);
       if (faqs.length) nodes.push({ "@type": "FAQPage", "@id": url + "#faq", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })) });
     }
     const crumbs = crumbsFor(kind, e);
